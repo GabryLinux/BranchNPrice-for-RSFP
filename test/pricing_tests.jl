@@ -44,6 +44,31 @@ function is_tree(edges::Vector{Tuple{Int, Int, Int}}, n::Int)
     return length(visited) == n
 end
 
+@testset "baseProblem_test" begin
+    return
+    instance = PricingInstance(
+        6, 
+        4, 
+        4, 
+        Dict(
+            1 => [(2,1), (3,2)], 
+            2 => [(3,3), (4,4)], 
+            3 => [(5,1)], 
+            4 => [(5,2), (6,1)], 
+            5 => [(6,3)], 
+            6 => []
+        ), 
+        [0.1, 0.8, 0.5, 0.9, 0.2, 0.7]
+    )
+    problem = RSFP.baseProblem(instance)
+    ordered_lambda = sort(instance.lambda)
+    for i in 1:instance.n
+        state = dequeue!(problem.solutionSet)
+        @test state.cost == ordered_lambda[i]
+    end
+
+end
+
 @testset "pricing_easy_tests" begin
     return
     instance = PricingInstancefromJSONFile("test_files/instance0_test.json")
