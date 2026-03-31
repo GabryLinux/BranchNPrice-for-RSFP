@@ -1,0 +1,94 @@
+using RSFP
+
+using DataStructures
+
+struct PricingSolution
+    tree::Vector{Int} # List of vertices in the tree
+    colors::Vector{Int} # List of colors used in the tree
+    cost::Float64 # Cost of the solution
+end
+
+
+
+struct State
+    root::Int # Root of the tree
+    availableEdges::Vector{Tuple{Int, Int, Int}} # List of available edges that can be added to the tree
+    edges::Vector{Tuple{Int, Int, Int}} # List of edges currently in the tree
+    cost::Float64 # Cost of the current state
+end
+
+struct PricingProblem
+    instance::PricingInstance # The pricing instance
+    solutionSet::PriorityQueue{State, Float64} # Set of all active solutions ordered with their cost
+end
+
+# Function to initialize the solutions set, creating a state for each vertex as root of the tree
+function baseRainbowTrees(instance::PricingInstance)
+    # The priority queue is in descending order of price (since we want to maximize it).
+    solutionSet = PriorityQueue{State, Float64}( Base.Order.Reverse )
+
+    for v in 1:instance.n
+        available = Tuple{Int, Int, Int}[]
+        for (in, out, color) in instance.E[v]
+            push!(available, (in, out, color))
+        end
+
+        initial_cost = instance.lambda[v]
+        
+        state = State(v, available, Tuple{Int, Int, Int}[], initial_cost)
+        
+        Base.push!(solutionSet, state => initial_cost)
+    end
+
+    return PricingProblem(instance, solutionSet)
+end
+
+# Main DP function to compute the optimal rainbow tree
+function optimalRainbowTree(problem::PricingProblem, t)
+    # Dummy state
+    optState = State(0, Tuple{Int, Int, Int}[], Tuple{Int, Int, Int}[], -Inf)
+    
+    while !isempty(problem.solutionSet)
+        state = (Base.popfirst!(problem.solutionSet))[1]
+
+        for (u_curr, v_curr, color_curr) in state.availableEdges
+            # Edge set with the new edge (u_curr, v_curr, color_curr) added
+            newEdges = [state.edges; (u_curr, v_curr, color_curr)]
+
+            newCost = state.cost + problem.instance.lambda[v_curr]
+
+            # If we reached the correct cardinality, we check if it's the best solution found so far
+            if length(newEdges) == t
+                if newCost > optState.cost
+                    optState = State(state.root, Tuple{Int, Int, Int}[], newEdges, newCost)
+                end
+                continue
+            end
+
+            # Update available edges
+            potentialEdges = [state.availableEdges; problem.instance.E[v_curr]]
+
+            # Check for infeasible available edges (no cycles allowed, no repeated colors allowed)
+            vertexSet = Set{Int}([state.root])
+            colorSet = Set{Int}()
+            for (_, v, c) in newEdges
+                push!(vertexSet, v)
+                push!(colorSet, c)
+            end
+            newAvailableEdges = filter(e -> !(e[2] in vertexSet) && !(e[3] in colorSet), potentialEdges)
+
+            # Add the new state
+            newState = State(state.root, newAvailableEdges, newEdges, newCost)
+            Base.push!(problem.solutionSet, newState => newCost)
+        end
+    end
+    
+    return optState
+end
+
+
+function solvePricingProblem(instance::PricingInstance, t::Int)
+    problem = baseRainbowTrees(instance)
+    return optimalRainbowTree(problem, t)
+end
+
