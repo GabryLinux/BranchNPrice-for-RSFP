@@ -19,6 +19,7 @@ end
 
 struct PricingProblem
     instance::PricingInstance # The pricing instance
+    priceTraslation::Float64 # Used to get nonnegative prices
     solutionSet::PriorityQueue{State, Float64} # Set of all active solutions ordered with their cost
 end
 
@@ -40,7 +41,7 @@ function baseRainbowTrees(instance::PricingInstance)
         Base.push!(solutionSet, state => initial_cost)
     end
 
-    return PricingProblem(instance, solutionSet)
+    return PricingProblem(instance, 0.0, solutionSet)
 end
 
 # Main DP function to compute the optimal rainbow tree
@@ -88,7 +89,26 @@ end
 
 
 function solvePricingProblem(instance::PricingInstance, t::Int)
-    problem = baseRainbowTrees(instance)
-    return optimalRainbowTree(problem, t)
+    minLambda = minimum(instance.lambda)
+    minLambda = min(minLambda, 0.0) # We only care about negative values for the translation
+    newInstance = instance
+    if minLambda < 0
+        newLambda = [l + abs(minLambda) for l in instance.lambda]
+        newInstance =  PricingInstance(
+            instance.n, 
+            instance.k, 
+            instance.E, 
+            newLambda
+        )
+    end
+    problem = baseRainbowTrees(newInstance)
+    optSolution = optimalRainbowTree(problem, t)
+    retraslated_optSolution = State(
+        optSolution.root, 
+        optSolution.availableEdges, 
+        optSolution.edges, 
+        optSolution.cost - (t + 1) * abs(minLambda)
+    )
+    return retraslated_optSolution
 end
 

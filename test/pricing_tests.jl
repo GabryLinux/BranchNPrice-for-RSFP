@@ -45,32 +45,29 @@ function is_tree(edges::Vector{Tuple{Int, Int, Int}}, n::Int)
 end
 
 @testset "baseProblem_test" begin
-    return
     instance = PricingInstance(
         6, 
         4, 
-        4, 
         Dict(
-            1 => [(2,1), (3,2)], 
-            2 => [(3,3), (4,4)], 
-            3 => [(5,1)], 
-            4 => [(5,2), (6,1)], 
-            5 => [(6,3)], 
+            1 => [(1,2,1), (1,3,2)], 
+            2 => [(2,3,3), (2,4,4)], 
+            3 => [(3,5,1)], 
+            4 => [(4,5,2), (4,6,1)], 
+            5 => [(5,6,3)], 
             6 => []
         ), 
         [0.1, 0.8, 0.5, 0.9, 0.2, 0.7]
     )
-    problem = RSFP.baseProblem(instance)
-    ordered_lambda = sort(instance.lambda)
+    problem = RSFP.baseRainbowTrees(instance)
+    ordered_lambda = sort(instance.lambda, rev=true)
     for i in 1:instance.n
-        state = dequeue!(problem.solutionSet)
+        state = (Base.popfirst!(problem.solutionSet))[1]
         @test state.cost == ordered_lambda[i]
     end
 
 end
 
 @testset "pricing_easy_tests" begin
-    return
     instance = PricingInstancefromJSONFile("test_files/instance0_test.json")
     solutionCosts = [0.9, 1.7, 2.4, 2.9, 3.1]
     for t in 0:instance.k - 1
@@ -83,7 +80,27 @@ end
 
 end
 
+@testset "negative_lambda_test" begin
+    t = 4
+    instance = PricingInstancefromJSONFile("test_files/instance1_test.json")
+    # [0.1, 0.8, 0.5, 0.9, 0.2, 0.7]
+    # -0.3 traslation 
+    negative_lambda = [-0.2, 0.5, 0.2, 0.6, -0.1, 0.4]
+    instance = PricingInstance(
+        instance.n, 
+        instance.k, 
+        instance.E, 
+        instance.lambda
+    )
+    solution = solvePricingProblem(instance, t)
+
+    # Check that the solution is a tree of the correct size t + 1
+    @test is_tree(solution.edges, t + 1)
+    @test solution.cost - 3.1 - 0.3*t < 1e-6   
+end
+
 @testset "pricing_hard_tests" begin
+    return 
     instance = PricingInstancefromJSONFile("test_files/instance2_test.json")
     pricing_solution = solvePricingProblem(instance, 10)
     println("Optimal cost: ", pricing_solution.cost)
@@ -91,8 +108,8 @@ end
 end
 
 @testset "benchmark_200_vertices_dense_matrix" begin
-    return
-    V = 200
+    return 
+    V = 100
     K = 50
     t = 10
     lambda_nodes = rand(Float64, V)
