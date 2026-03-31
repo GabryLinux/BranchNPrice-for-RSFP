@@ -2,14 +2,6 @@ using RSFP
 
 using DataStructures
 
-struct PricingSolution
-    tree::Vector{Int} # List of vertices in the tree
-    colors::Vector{Int} # List of colors used in the tree
-    cost::Float64 # Cost of the solution
-end
-
-
-
 struct State
     root::Int # Root of the tree
     availableEdges::Vector{Tuple{Int, Int, Int}} # List of available edges that can be added to the tree
