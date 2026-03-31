@@ -64,3 +64,35 @@ end
     println("Optimal cost: ", pricing_solution.cost)
     println("Edges in the optimal solution: ", pricing_solution.edges)
 end
+
+@testset "benchmark_200_vertices_dense_matrix" begin
+    return
+    V = 200
+    K = 50
+    t = 10
+    lambda_nodes = rand(Float64, V)
+    
+    # Inizializza correttamente la lista di adiacenza per ogni nodo
+    # E è un vettore di 200 elementi, ognuno dei quali è un vettore di tuple
+    E = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
+    for u in 1:V
+        E[u] = Vector{Tuple{Int, Int, Int}}()
+    end
+    for u in 1:V
+        for v in (u + 1):V
+            # Genera un colore casuale tra 1 e K
+            color = rand(1:K)
+            
+            # Aggiungi l'arco bidirezionale (u, v, color)
+            # Formato: (Sorgente, Destinazione, Colore)
+            push!(E[u], (u, v, color))
+        end
+    end
+
+    instance = PricingInstance(V, K, E, lambda_nodes)
+    
+    # Per un benchmark serio, la prima chiamata serve a compilare (warm-up)
+    println("Esecuzione del pricing...")
+    @time pricing_solution = solvePricingProblem(instance, t)
+end
+
