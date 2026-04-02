@@ -2,6 +2,9 @@ using RSFP
 
 using DataStructures
 
+
+############################################## DATA STRUCTURES ################################################
+
 struct State
     root::Int # Root of the tree
     availableEdges::Vector{Tuple{Int, Int, Int}} # List of available edges that can be added to the tree
@@ -14,6 +17,11 @@ struct PricingProblem
     priceTraslation::Float64 # Used to get nonnegative prices
     solutionSet::PriorityQueue{State, Float64} # Set of all active solutions ordered with their cost
 end
+
+##############################################################################################################
+
+
+################################################ ALGORITHMS ##################################################
 
 # Function to initialize the solutions set, creating a state for each vertex as root of the tree
 function baseRainbowTrees(instance::PricingInstance)

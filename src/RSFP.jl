@@ -3,8 +3,10 @@ module RSFP
 
 include("PricingInstance.jl")
 include("PricingProblem.jl")
+include("PricingDominance.jl")
 
-export PricingProblem, solvePricingProblem
+export PricingProblem, solvePricingProblem, State
 export PricingInstance, PricingInstanceFromJSON, PricingInstancefromJSONFile
+export NonDominance, ExactDominance, dominance_check
 
 end # module RSFP

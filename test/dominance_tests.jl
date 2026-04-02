@@ -1,0 +1,31 @@
+using Test, RSFP
+
+
+@testset "nonDominance_test" begin
+    nonDominance = RSFP.NonDominance()
+    state1 = State(1, [(1,2,1)], [(1,2,1)], 0.5)
+    state2 = State(1, [], [], 0.8)
+    @test dominance_check(nonDominance, state1, state2) == 0
+    @test dominance_check(nonDominance, state2, state1) == 0
+    @test dominance_check(nonDominance, state2, state2) == 0
+end
+
+@testset "ExactDominance_test" begin
+    exactDominance = RSFP.ExactDominance()
+    state1 = State(1, [(1,2,1)], [(1,2,1)], 0.5)
+    state2 = State(1, [], [], 0.8)
+    state3 = State(2, [(1,2,1),(2,3,4)], [(2,2,2)], 0.6)
+    state4 = State(1, [(3,2,1)], [(1,2,1)], 0.6)
+    state5 = State(1, [(1,2,1)], [(1,2,1)], 0.8)
+
+    @test dominance_check(exactDominance, state1, state2) == 0
+    @test dominance_check(exactDominance, state1, state1) == 0
+
+    @test dominance_check(exactDominance, state3, state1) == 1
+    @test dominance_check(exactDominance, state1, state3) == -1
+
+    @test dominance_check(exactDominance, state4, state1) == 0
+
+    @test dominance_check(exactDominance, state5, state3) == 0
+    
+end

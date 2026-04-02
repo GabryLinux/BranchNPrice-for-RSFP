@@ -5,7 +5,10 @@ using DataStructures
     include("instanceLoading_tests.jl")
 end
 
-
 @testset "pricing_tests" begin
     include("pricing_tests.jl")
+end
+
+@testset "dominance_tests" begin
+    include("dominance_tests.jl")
 end
