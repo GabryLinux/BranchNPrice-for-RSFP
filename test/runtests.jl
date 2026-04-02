@@ -16,3 +16,7 @@ end
 @testset "pricing_tests_w_dominance" begin
     include("pricing_tests_w_dominance.jl")
 end
+
+@testset "colored_list_tests" begin
+    include("colored_list_tests.jl")
+end
