@@ -1,6 +1,6 @@
 using RSFP
-
 using DataStructures
+
 
 
 ############################################## DATA STRUCTURES ################################################
@@ -20,6 +20,7 @@ end
 
 ##############################################################################################################
 
+include("PricingDominance.jl")
 
 ################################################ ALGORITHMS ##################################################
 
@@ -45,12 +46,24 @@ function baseRainbowTrees(instance::PricingInstance)
 end
 
 # Main DP function to compute the optimal rainbow tree
-function optimalRainbowTree(problem::PricingProblem, t)
+function optimalRainbowTree(problem::PricingProblem, t, dominanceRelation::RSFP.AbstractDominance)
     # Dummy state
     optState = State(0, Tuple{Int, Int, Int}[], Tuple{Int, Int, Int}[], -Inf)
     
     while !isempty(problem.solutionSet)
         state = (Base.popfirst!(problem.solutionSet))[1]
+
+        # Checking for dominance
+        for s1 in keys(problem.solutionSet)
+            dominance = dominance_check(dominanceRelation, state, s1)
+            # If state dominates s1, we remove s1 from the solution set.
+            if dominance == 1
+                delete!(problem.solutionSet, s1)
+            # If s1 dominates state, we skip to the next iteration.
+            elseif dominance == -1
+                continue
+            end
+        end
 
         for (u_curr, v_curr, color_curr) in state.availableEdges
             # Edge set with the new edge (u_curr, v_curr, color_curr) added
@@ -88,7 +101,7 @@ function optimalRainbowTree(problem::PricingProblem, t)
 end
 
 
-function solvePricingProblem(instance::PricingInstance, t::Int)
+function solvePricingProblem(instance::PricingInstance, t::Int, dominanceRelation::RSFP.AbstractDominance)
     minLambda = minimum(instance.lambda)
     minLambda = min(minLambda, 0.0) # We only care about negative values for the translation
     newInstance = instance
@@ -102,7 +115,7 @@ function solvePricingProblem(instance::PricingInstance, t::Int)
         )
     end
     problem = baseRainbowTrees(newInstance)
-    optSolution = optimalRainbowTree(problem, t)
+    optSolution = optimalRainbowTree(problem, t, dominanceRelation)
     retraslated_optSolution = State(
         optSolution.root, 
         optSolution.availableEdges, 

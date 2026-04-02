@@ -12,3 +12,7 @@ end
 @testset "dominance_tests" begin
     include("dominance_tests.jl")
 end
+
+@testset "pricing_tests_w_dominance" begin
+    include("pricing_tests_w_dominance.jl")
+end
