@@ -8,7 +8,7 @@ using Test, RSFP
         solution = solvePricingProblem(instance, t, RSFP.ExactDominance())
 
         # Check that the solution is a tree of the correct size t + 1
-        @test is_tree(solution.edges, t + 1)
+        @test is_rainbow_tree(solution.edges, t + 1)
         @test solution.cost - solutionCosts[t + 1] < 1e-6
     end    
 
@@ -29,7 +29,7 @@ end
     solution = solvePricingProblem(instance, t, RSFP.ExactDominance())
 
     # Check that the solution is a tree of the correct size t + 1
-    @test is_tree(solution.edges, t + 1)
+    @test is_rainbow_tree(solution.edges, t + 1)
     @test solution.cost - 3.1 - 0.3*t < 1e-6   
 end
 

@@ -1,127 +1,169 @@
 using RSFP
 using DataStructures
 
-
-
 ############################################## DATA STRUCTURES ################################################
-
+# The state is defined as a tuple containing:
 struct State
-    root::Int # Root of the tree
-    availableEdges::Vector{Tuple{Int, Int, Int}} # List of available edges that can be added to the tree
-    edges::Vector{Tuple{Int, Int, Int}} # List of edges currently in the tree
-    cost::Float64 # Cost of the current state
+    root::Int                           # The root of the tree associated with the state
+    availableEdges::ColoredList         # The edges available for expansion
+    visitedNodes::BitSet                # The set of nodes already included in the tree (to check for cycles)
+    edges::Vector{Tuple{Int, Int, Int}} # The edges currently in the tree (tuples of the form (u, v, color))
+    cost::Float64                       # The cost of the current tree (sum of lambda of visited nodes)
 end
 
+# The pricing problem is defined by the instance and the set of solutions (states) to explore
 struct PricingProblem
-    instance::PricingInstance # The pricing instance
-    priceTraslation::Float64 # Used to get nonnegative prices
-    solutionSet::PriorityQueue{State, Float64} # Set of all active solutions ordered with their cost
+    instance::PricingInstance                   # The original instance of the problem
+    priceTraslation::Float64                    # The amount by which we translated the prices to handle negative lambdas (used for re-translation at the end)
+    solutionSet::PriorityQueue{State, Float64}  # The set of states to explore, ordered by their cost (decrescent, since we want to maximize it)
 end
 
 ##############################################################################################################
 
-include("PricingDominance.jl")
+
 
 ################################################ ALGORITHMS ##################################################
+include("PricingDominance.jl")
 
-# Function to initialize the solutions set, creating a state for each vertex as root of the tree
+# Initializes the solution set with a state for each node as root, 
+# containing only the edges from that node and the cost equal to lambda of the root
 function baseRainbowTrees(instance::PricingInstance)
-    # The priority queue is in descending order of price (since we want to maximize it).
-    solutionSet = PriorityQueue{State, Float64}( Base.Order.Reverse )
+    solutionSet = PriorityQueue{State, Float64}(Base.Order.Reverse)
 
     for v in 1:instance.n
         available = Tuple{Int, Int, Int}[]
-        for (in, out, color) in instance.E[v]
-            push!(available, (in, out, color))
+        for edge in instance.E[v]
+            push!(available, edge)
         end
 
         initial_cost = instance.lambda[v]
+        initial_list = getColorListFromEdges(instance.k, available)
         
-        state = State(v, available, Tuple{Int, Int, Int}[], initial_cost)
-        
+        state = State(
+            v, 
+            initial_list, 
+            BitSet([v]),
+            Tuple{Int, Int, Int}[], 
+            initial_cost
+        )
+
         Base.push!(solutionSet, state => initial_cost)
     end
 
     return PricingProblem(instance, 0.0, solutionSet)
 end
 
-# Main DP function to compute the optimal rainbow tree
+# This function checks if the new solution dominates any of the existing solutions in the solution set according to the given dominance relation.
+# If it does, the dominated solutions are removed from the solution set.
+function prune_dominated_solutions!(problem::PricingProblem, newSolution::State, dominanceRelation::RSFP.AbstractDominance)
+    keys_to_delete = State[]
+    
+    for s1 in keys(problem.solutionSet)
+        dominance = dominance_check(dominanceRelation, newSolution, s1)
+        if dominance == 1
+            # newSolution dominates s1, so we mark s1 for deletion
+            push!(keys_to_delete, s1)
+        elseif dominance == -1
+            # s1 dominates newSolution, so we can stop checking further
+            return
+        end
+    end
+    
+    for k in keys_to_delete
+        delete!(problem.solutionSet, k)
+    end
+end
+
+# From the initial states, we expand by adding edges of different colors until we empty the solution set.
 function optimalRainbowTree(problem::PricingProblem, t, dominanceRelation::RSFP.AbstractDominance)
-    # Dummy state
-    optState = State(0, Tuple{Int, Int, Int}[], Tuple{Int, Int, Int}[], -Inf)
+    # Dummy states
+    empty_cl = getColorListFromEdges(problem.instance.k, Tuple{Int, Int, Int}[])
+    optState = State(0, empty_cl, BitSet(), Tuple{Int, Int, Int}[], -Inf)
     
     while !isempty(problem.solutionSet)
-        state = (Base.popfirst!(problem.solutionSet))[1]
+        # Take the state with the highest cost from the priority queue
+        state = (Base.popfirst!(problem.solutionSet))[1] 
 
-        # Checking for dominance
-        for s1 in keys(problem.solutionSet)
-            dominance = dominance_check(dominanceRelation, state, s1)
-            # If state dominates s1, we remove s1 from the solution set.
-            if dominance == 1
-                delete!(problem.solutionSet, s1)
-            # If s1 dominates state, we skip to the next iteration.
-            elseif dominance == -1
-                continue
-            end
-        end
+        # --- DOMINANCE CHECK ---
+        prune_dominated_solutions!(problem, state, dominanceRelation)
 
-        for (u_curr, v_curr, color_curr) in state.availableEdges
-            # Edge set with the new edge (u_curr, v_curr, color_curr) added
-            newEdges = [state.edges; (u_curr, v_curr, color_curr)]
-
-            newCost = state.cost + problem.instance.lambda[v_curr]
-
-            # If we reached the correct cardinality, we check if it's the best solution found so far
-            if length(newEdges) == t
-                if newCost > optState.cost
-                    optState = State(state.root, Tuple{Int, Int, Int}[], newEdges, newCost)
+        # --- STATE EXTENSION ---
+        for i in 1:length(state.availableEdges._data)
+            for edge in state.availableEdges._data[i]
+                
+                # If node is already visited, we can skip it
+                if edge[2] in state.visitedNodes
+                    continue
                 end
-                continue
+                
+                # Starting build the next state
+                newCost = state.cost + problem.instance.lambda[edge[2]]
+
+                newVisitedNodes = copy(state.visitedNodes)
+                push!(newVisitedNodes, edge[2])
+                
+                newEdges = copy(state.edges)
+                push!(newEdges, edge)
+                
+                newAvailable = copy(state.availableEdges)
+                dropColor!(newAvailable, edge[3])
+                pushColorList!(newAvailable, problem.instance.E[edge[2]])
+                
+                newState = State(
+                    state.root, 
+                    newAvailable, 
+                    newVisitedNodes, 
+                    newEdges, 
+                    newCost
+                )
+
+                # If the new state has t edges, we get a primal solution
+                if length(newState.edges) == t
+                    # Keep track of the best primal solution found
+                    if newState.cost > optState.cost
+                        optState = newState
+                    end
+                else
+                    # If the state is not complete, we add it to the solution set for further expansion
+                    Base.push!(problem.solutionSet, newState => newState.cost)
+                end
             end
-
-            # Update available edges
-            potentialEdges = [state.availableEdges; problem.instance.E[v_curr]]
-
-            # Check for infeasible available edges (no cycles allowed, no repeated colors allowed)
-            vertexSet = Set{Int}([state.root])
-            colorSet = Set{Int}()
-            for (_, v, c) in newEdges
-                push!(vertexSet, v)
-                push!(colorSet, c)
-            end
-            newAvailableEdges = filter(e -> !(e[2] in vertexSet) && !(e[3] in colorSet), potentialEdges)
-
-            # Add the new state
-            newState = State(state.root, newAvailableEdges, newEdges, newCost)
-            Base.push!(problem.solutionSet, newState => newCost)
         end
     end
     
     return optState
 end
 
-
+# The main function to solve the pricing problem. 
+# Always call this function from the outside.
 function solvePricingProblem(instance::PricingInstance, t::Int, dominanceRelation::RSFP.AbstractDominance)
+    # Price Normalization
     minLambda = minimum(instance.lambda)
-    minLambda = min(minLambda, 0.0) # We only care about negative values for the translation
+    minLambda = min(minLambda, 0.0) 
+    
     newInstance = instance
-    if minLambda < 0
-        newLambda = [l + abs(minLambda) for l in instance.lambda]
-        newInstance =  PricingInstance(
-            instance.n, 
-            instance.k, 
-            instance.E, 
-            newLambda
-        )
-    end
+    newLambda = [l + abs(minLambda) for l in instance.lambda]
+    newInstance = PricingInstance(
+        instance.n, 
+        instance.k, 
+        instance.E, 
+        newLambda
+    )
+
+    # Solving the problem with normalized lambdas
     problem = baseRainbowTrees(newInstance)
     optSolution = optimalRainbowTree(problem, t, dominanceRelation)
+    
+    # From normalized back to original cost
+    final_cost = optSolution.cost - (t + 1) * abs(minLambda)
+    
     retraslated_optSolution = State(
         optSolution.root, 
-        optSolution.availableEdges, 
+        optSolution.availableEdges,
+        optSolution.visitedNodes, 
         optSolution.edges, 
-        optSolution.cost - (t + 1) * abs(minLambda)
+        final_cost
     )
+    
     return retraslated_optSolution
 end
-

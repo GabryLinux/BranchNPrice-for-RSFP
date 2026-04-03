@@ -1,10 +1,10 @@
 module RSFP
 
-
+include("ColoredLists.jl")
 include("PricingInstance.jl")
 include("PricingProblem.jl")
 include("PricingDominance.jl")
-include("ColoredLists.jl")
+
 
 export PricingProblem, solvePricingProblem, State
 export PricingInstance, PricingInstanceFromJSON, PricingInstancefromJSONFile

@@ -1,6 +1,7 @@
 using Test, RSFP
 
-function is_tree(edges::Vector{Tuple{Int, Int, Int}}, n::Int)
+# It checks if the vector of edges makes a tree that is rainbow (i.e., all edges have different colors) and if it has the correct number of vertices (n)
+function is_rainbow_tree(edges::Vector{Tuple{Int, Int, Int}}, n::Int)
     # From the list of edges, build an adjacency list 
     graph = Dict{Int, Vector{Int}}()
     for (u, v, _) in edges
@@ -74,7 +75,7 @@ end
         solution = solvePricingProblem(instance, t, RSFP.NonDominance())
 
         # Check that the solution is a tree of the correct size t + 1
-        @test is_tree(solution.edges, t + 1)
+        @test is_rainbow_tree(solution.edges, t + 1)
         @test solution.cost - solutionCosts[t + 1] < 1e-6
     end    
 
@@ -95,7 +96,7 @@ end
     solution = solvePricingProblem(instance, t, RSFP.NonDominance())
 
     # Check that the solution is a tree of the correct size t + 1
-    @test is_tree(solution.edges, t + 1)
+    @test is_rainbow_tree(solution.edges, t + 1)
     @test solution.cost - 3.1 - 0.3*t < 1e-6   
 end
 

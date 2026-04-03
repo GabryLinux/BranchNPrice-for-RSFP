@@ -29,54 +29,46 @@ end
 struct ExactDominance <: AbstractDominance end
 
 function dominance_check(_::ExactDominance, state1::State, state2::State)
-    # Check if the available edges of state1 are a subset of those of state2
-    availableEdges1 = Set(state1.availableEdges)
-    availableEdges2 = Set(state2.availableEdges)
-
-    if left_dominate_right(state1, state2, availableEdges1, availableEdges2)
+    # Let's check if state1 dominates state2
+    if left_dominate_right(state1, state2)
         return 1
-    elseif right_dominate_left(state1, state2, availableEdges1, availableEdges2)
+    # Let's check if state2 dominates state1
+    elseif right_dominate_left(state1, state2) 
         return -1
     else
         return 0
     end
 end
 
-function left_dominate_right(state1::State, state2::State, availableEdges1::Set, availableEdges2::Set)
-    if length(availableEdges2) > length(availableEdges1)
+# Left dominates right if it has strictly higher cost and at least the same available edges (or more)
+function left_dominate_right(s1::State, s2::State)
+
+    if s1.cost <= s2.cost
         return false
     end
 
-    for edge in availableEdges2
-        if !(edge in availableEdges1)
-            return false
-        end
+    cl1 = s1.availableEdges
+    cl2 = s2.availableEdges
+
+    for i in 1:length(cl1._data)
+        if length(cl2._data[i]) > length(cl1._data[i])
+                return false
+            end
+            
+            for edge in cl2._data[i]
+                if !(edge in cl1._data[i])
+                    return false
+                end
+            end
     end
 
-    if state1.cost > state2.cost
-        return true
-    else
-        return false
-    end
-end 
+    return true
+end
 
-function right_dominate_left(state1::State, state2::State, availableEdges1::Set, availableEdges2::Set)
-    if length(availableEdges2) <= length(availableEdges1)
-        return false
-    end
-
-    for edge in availableEdges1
-        if !(edge in availableEdges2)
-            return false
-        end
-    end
-
-    if state2.cost > state1.cost
-        return true
-    else
-        return false
-    end
-end 
+# Right dominates left if it has strictly higher cost and at least the same available edges (or more)
+function right_dominate_left(s1::State, s2::State)
+    return left_dominate_right(s2, s1)
+end
 
 ##################################################################################
 

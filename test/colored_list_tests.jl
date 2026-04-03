@@ -34,3 +34,13 @@ end
     @test length(cl._data[2]) == 0
     @test length(cl._data[3]) == 1
 end
+
+@testset "push_after_drop_test" begin
+    cl = getColorListFromEdges(3, [(1,2,1), (2,3,2), (3,4,3)])
+    dropColor!(cl, 2)
+    
+    pushColorList!(cl, [(2,3,2)])
+    @test length(cl._data[1]) == 1
+    @test length(cl._data[2]) == 0
+    @test length(cl._data[3]) == 1
+end
