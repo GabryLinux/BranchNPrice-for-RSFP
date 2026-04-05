@@ -20,3 +20,7 @@ end
 @testset "colored_list_tests" begin
     include("colored_list_tests.jl")
 end
+
+@testset "pricing_upperbound_tests" begin
+    include("pricing_upperbound_tests.jl")
+end

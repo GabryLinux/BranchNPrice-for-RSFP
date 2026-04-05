@@ -4,6 +4,7 @@ include("ColoredLists.jl")
 include("PricingInstance.jl")
 include("PricingProblem.jl")
 include("PricingDominance.jl")
+include("PricingUpperbound.jl")
 
 
 export PricingProblem, solvePricingProblem, State

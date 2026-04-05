@@ -1,0 +1,127 @@
+using RSFP
+
+#######################################################################
+abstract type AbstractUpperbound end
+
+function compute_upperbound(_::AbstractUpperbound, _::State, _::PricingInstance, _::Int)
+    error("ABSTRACT METHOD")
+end
+
+########################################################################
+
+
+
+############################# Greatest Nodes Upperbound ##################################
+# This upper bound simply takes the best lambda values among the unvisited nodes, without considering reachability.
+##########################################################################################
+
+struct GreatestNodesUpperbound <: AbstractUpperbound end
+
+function compute_upperbound(ubf::GreatestNodesUpperbound, state::State, instance::PricingInstance, t::Int)
+    visitedNodes = state.visitedNodes
+    remaining_nodes= setdiff(1:instance.n, visitedNodes)
+    if isempty(remaining_nodes)
+        return state.cost
+    end
+
+    ordered_nodes = sort(remaining_nodes, by = x -> instance.lambda[x], rev=true)
+    ub = state.cost
+    print("Ordered remaining nodes by lambda: ", [instance.lambda[v] for v in ordered_nodes], "\n")
+    ub += sum(instance.lambda[ordered_nodes[1:min(t - length(state.edges), length(ordered_nodes))]])
+
+    return ub
+end
+
+
+#########################################################################
+
+############################# Greatest Reachable Nodes Upperbound ##################################
+# This upper bound considers only the nodes that are reachable from the current tree within the remaining number of steps, 
+# and takes the best lambda values among those.
+##########################################################################################
+
+struct GreatestReachableNodesUpperbound <: AbstractUpperbound 
+    reachableNodes::Vector{Vector{BitSet}} # reachableNodes[node, depth] = BitSet of nodes reachable from 'node' within 'depth' steps
+end
+
+# BFS that returns a BitSet of nodes reachable from startNode within max_depth steps
+function BFS_BitSet(instance::PricingInstance, startNode::Int, max_depth::Int)
+    visited = BitSet()
+    queue = [(startNode, 0)]  # (current_node, current_depth)
+    
+    while !isempty(queue)
+        current_node, current_depth = popfirst!(queue)
+        
+        if current_depth > max_depth
+            continue
+        end
+        
+        push!(visited, current_node)
+        
+        for edge in instance.E[current_node]
+            neighbor = edge[2]
+            if !(neighbor in visited)
+                push!(queue, (neighbor, current_depth + 1))
+            end
+        end
+    end
+    
+    return visited
+end
+
+# Initializes the Greatest Reachable Nodes Upperbound by precomputing the reachable nodes for each node and depth
+function initGRNUpperbound(instance::PricingInstance, t::Int)
+    reachableNodes = Vector{Vector{BitSet}}(undef, instance.n)
+    
+    for i in 1:instance.n
+        reachableNodes[i] = Vector{BitSet}(undef, t)
+        for d in 1:t
+            reachableNodes[i][d] = BFS_BitSet(instance, i, d)
+        end
+    end
+    
+    return GreatestReachableNodesUpperbound(reachableNodes)
+end
+
+# Computes the upper bound by considering only the nodes that are reachable from the current tree within the remaining number of steps, and taking the best lambda values among those.
+function compute_upperbound(ubf::GreatestReachableNodesUpperbound, state::State, instance::PricingInstance, t::Int)
+    n_rem = t - length(state.visitedNodes) + 1 # remaining nodes to visit (including the current one)
+    
+    if n_rem <= 0
+        return state.cost
+    end
+
+    # Add all reachable nodes from the visited nodes within n_rem steps
+    availableNodes = BitSet()
+    for node in state.visitedNodes
+        union!(availableNodes, ubf.reachableNodes[node][n_rem])
+    end
+
+    # Remove already visited nodes from the available nodes
+    setdiff!(availableNodes, state.visitedNodes)
+
+    # If there are no more available nodes to visit, we cannot improve the solution
+    if length(availableNodes) < n_rem
+        return -Inf
+    end
+
+    # Sort the lambda values of the available nodes in descending order and take the sum of the best n_rem values
+    candidates_lambda = [instance.lambda[node] for node in availableNodes]
+    sort!(candidates_lambda, rev=true)
+    
+    ub = state.cost + sum(candidates_lambda[1:n_rem])
+    return ub
+end
+##########################################################################
+
+
+############################### Dummy Upperbound #############################
+# This is a dummy upper bound that always returns +Inf, used when we don't want to use any upper bound.
+#############################################################################
+
+struct DummyUpperbound <: AbstractUpperbound end
+
+function compute_upperbound(_::DummyUpperbound, _::State, _::PricingInstance, _::Int)
+    return +Inf
+end
+##########################################################################
