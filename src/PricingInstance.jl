@@ -2,12 +2,7 @@
 using JSON
 
 
-struct PricingInstance
-    n::Int # Number of vertices
-    k::Int # Number of colors
-    E::Dict{Int, Vector{Tuple{Int, Int, Int}}} # Adjacency list of edges v => u, color
-    lambda::Vector{Float64} # Lambda values for each vertex
-end
+
 
 
 function PricingInstanceFromJSON(jsonString::String)

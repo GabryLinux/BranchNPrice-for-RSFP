@@ -1,23 +1,17 @@
 using RSFP
 
-#######################################################################
-abstract type AbstractUpperbound end
+################################ Abstract Upperbound ##################################
 
-function compute_upperbound(_::AbstractUpperbound, _::State, _::PricingInstance, _::Int)
+function compute_upperbound(_::RSFP.AbstractUpperbound, _::State, _::PricingInstance, _::Int)
     error("ABSTRACT METHOD")
 end
-
 ########################################################################
-
-
 
 ############################# Greatest Nodes Upperbound ##################################
 # This upper bound simply takes the best lambda values among the unvisited nodes, without considering reachability.
 ##########################################################################################
 
-struct GreatestNodesUpperbound <: AbstractUpperbound end
-
-function compute_upperbound(ubf::GreatestNodesUpperbound, state::State, instance::PricingInstance, t::Int)
+function compute_upperbound(_::RSFP.GreatestNodesUpperbound, state::RSFP.State, instance::RSFP.PricingInstance, t::Int)
     visitedNodes = state.visitedNodes
     remaining_nodes= setdiff(1:instance.n, visitedNodes)
     if isempty(remaining_nodes)
@@ -26,7 +20,7 @@ function compute_upperbound(ubf::GreatestNodesUpperbound, state::State, instance
 
     ordered_nodes = sort(remaining_nodes, by = x -> instance.lambda[x], rev=true)
     ub = state.cost
-    print("Ordered remaining nodes by lambda: ", [instance.lambda[v] for v in ordered_nodes], "\n")
+    #print("Ordered remaining nodes by lambda: ", [instance.lambda[v] for v in ordered_nodes], "\n")
     ub += sum(instance.lambda[ordered_nodes[1:min(t - length(state.edges), length(ordered_nodes))]])
 
     return ub
@@ -40,12 +34,8 @@ end
 # and takes the best lambda values among those.
 ##########################################################################################
 
-struct GreatestReachableNodesUpperbound <: AbstractUpperbound 
-    reachableNodes::Vector{Vector{BitSet}} # reachableNodes[node, depth] = BitSet of nodes reachable from 'node' within 'depth' steps
-end
-
 # BFS that returns a BitSet of nodes reachable from startNode within max_depth steps
-function BFS_BitSet(instance::PricingInstance, startNode::Int, max_depth::Int)
+function BFS_BitSet(instance::RSFP.PricingInstance, startNode::Int, max_depth::Int)
     visited = BitSet()
     queue = [(startNode, 0)]  # (current_node, current_depth)
     
@@ -70,7 +60,7 @@ function BFS_BitSet(instance::PricingInstance, startNode::Int, max_depth::Int)
 end
 
 # Initializes the Greatest Reachable Nodes Upperbound by precomputing the reachable nodes for each node and depth
-function initGRNUpperbound(instance::PricingInstance, t::Int)
+function initGRNUpperbound(instance::RSFP.PricingInstance, t::Int)
     reachableNodes = Vector{Vector{BitSet}}(undef, instance.n)
     
     for i in 1:instance.n
@@ -80,11 +70,11 @@ function initGRNUpperbound(instance::PricingInstance, t::Int)
         end
     end
     
-    return GreatestReachableNodesUpperbound(reachableNodes)
+    return RSFP.GreatestReachableNodesUpperbound(reachableNodes)
 end
 
 # Computes the upper bound by considering only the nodes that are reachable from the current tree within the remaining number of steps, and taking the best lambda values among those.
-function compute_upperbound(ubf::GreatestReachableNodesUpperbound, state::State, instance::PricingInstance, t::Int)
+function compute_upperbound(ubf::RSFP.GreatestReachableNodesUpperbound, state::RSFP.State, instance::RSFP.PricingInstance, t::Int)
     n_rem = t - length(state.visitedNodes) + 1 # remaining nodes to visit (including the current one)
     
     if n_rem <= 0
@@ -118,10 +108,7 @@ end
 ############################### Dummy Upperbound #############################
 # This is a dummy upper bound that always returns +Inf, used when we don't want to use any upper bound.
 #############################################################################
-
-struct DummyUpperbound <: AbstractUpperbound end
-
-function compute_upperbound(_::DummyUpperbound, _::State, _::PricingInstance, _::Int)
+function compute_upperbound(_::RSFP.DummyUpperbound, _::RSFP.State, _::RSFP.PricingInstance, _::Int)
     return +Inf
 end
 ##########################################################################

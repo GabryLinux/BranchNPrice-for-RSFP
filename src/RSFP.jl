@@ -1,5 +1,6 @@
 module RSFP
 
+include("Types.jl")
 include("ColoredLists.jl")
 include("PricingInstance.jl")
 include("PricingProblem.jl")

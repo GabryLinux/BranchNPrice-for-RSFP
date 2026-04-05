@@ -1,7 +1,6 @@
 using RSFP
 
 ###############################################################
-abstract type AbstractDominance end
 
 # Function to check if state1 dominates state2 according to the dominance relation defined
 # It returns 1 if state1 dominates state2, -1 if state2 dominates state1, and 0 if neither dominates the other.
@@ -15,7 +14,6 @@ end
 
 
 ####################################################################
-struct NonDominance <: AbstractDominance end
 
 function dominance_check(_::NonDominance, state1::State, state2::State)
     return 0
@@ -26,7 +24,6 @@ end
 
 
 ##################################################################
-struct ExactDominance <: AbstractDominance end
 
 function dominance_check(_::ExactDominance, state1::State, state2::State)
     # Let's check if state1 dominates state2

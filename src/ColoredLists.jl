@@ -1,13 +1,5 @@
 using RSFP, Test
 
-# Data structure for managing colored lists of edges in the pricing problem
-struct ColoredList
-    # Never directly modify _data, use pushColorList! and dropColor! to maintain consistency
-    _data::Vector{Set{Tuple{Int, Int, Int}}}
-    # Set used to keep track of used colors
-    _usedColors::BitSet
-end
-
 # Generates a new ColoredList from a list of edges, where each edge is a tuple (u, v, color)
 # The parameter t indicates the total number of colors (or types) of edges
 function getColorListFromEdges(t::Int, edges::Vector{Tuple{Int, Int, Int}})

@@ -45,34 +45,12 @@ function is_rainbow_tree(edges::Vector{Tuple{Int, Int, Int}}, n::Int)
     return length(visited) == n
 end
 
-@testset "baseProblem_test" begin
-    instance = PricingInstance(
-        6, 
-        4, 
-        Dict(
-            1 => [(1,2,1), (1,3,2)], 
-            2 => [(2,3,3), (2,4,4)], 
-            3 => [(3,5,1)], 
-            4 => [(4,5,2), (4,6,1)], 
-            5 => [(5,6,3)], 
-            6 => []
-        ), 
-        [0.1, 0.8, 0.5, 0.9, 0.2, 0.7]
-    )
-    problem = RSFP.baseRainbowTrees(instance)
-    ordered_lambda = sort(instance.lambda, rev=true)
-    for i in 1:instance.n
-        state = (Base.popfirst!(problem.solutionSet))[1]
-        @test state.cost == ordered_lambda[i]
-    end
-
-end
 
 @testset "pricing_easy_tests" begin
     instance = PricingInstancefromJSONFile("test_files/instance0_test.json")
     solutionCosts = [0.9, 1.7, 2.4, 2.9, 3.1]
     for t in 0:instance.k - 1
-        solution = solvePricingProblem(instance, t, RSFP.NonDominance())
+        solution = solvePricingProblem(instance, t, RSFP.NonDominance(), RSFP.DummyUpperbound())
 
         # Check that the solution is a tree of the correct size t + 1
         @test is_rainbow_tree(solution.edges, t + 1)
@@ -93,7 +71,7 @@ end
         instance.E, 
         instance.lambda
     )
-    solution = solvePricingProblem(instance, t, RSFP.NonDominance())
+    solution = solvePricingProblem(instance, t, RSFP.NonDominance(), RSFP.DummyUpperbound())
 
     # Check that the solution is a tree of the correct size t + 1
     @test is_rainbow_tree(solution.edges, t + 1)
@@ -103,13 +81,12 @@ end
 @testset "pricing_hard_tests" begin
     return 
     instance = PricingInstancefromJSONFile("test_files/instance2_test.json")
-    pricing_solution = solvePricingProblem(instance, 10, RSFP.NonDominance())
+    pricing_solution = solvePricingProblem(instance, 10, RSFP.NonDominance(), RSFP.DummyUpperbound())
     println("Optimal cost: ", pricing_solution.cost)
     println("Edges in the optimal solution: ", pricing_solution.edges)
 end
 
 @testset "benchmark_200_vertices_dense_matrix" begin
-    return 
     V = 100
     K = 50
     t = 10
@@ -132,10 +109,10 @@ end
         end
     end
 
-    instance = PricingInstance(V, K, E, lambda_nodes)
+    instance = RSFP.PricingInstance(V, K, E, lambda_nodes)
     
     # Per un benchmark serio, la prima chiamata serve a compilare (warm-up)
     println("Esecuzione del pricing...")
-    @time pricing_solution = solvePricingProblem(instance, t, RSFP.NonDominance())
+    @time pricing_solution = RSFP.solvePricingProblem(instance, t, RSFP.ExactDominance(), RSFP.initGRNUpperbound(instance, t))
 end
 

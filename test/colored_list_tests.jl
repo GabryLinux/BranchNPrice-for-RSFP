@@ -1,5 +1,6 @@
 using RSFP, Test
 
+include("../src/Types.jl")
 include("../src/ColoredLists.jl")
 
 @testset "colored_list_init_test" begin
