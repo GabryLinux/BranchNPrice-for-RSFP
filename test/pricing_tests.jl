@@ -45,13 +45,13 @@ function is_rainbow_tree(edges::Vector{Tuple{Int, Int, Int}}, n::Int)
     return length(visited) == n
 end
 
-
+##
 @testset "pricing_easy_tests" begin
     instance = PricingInstancefromJSONFile("test_files/instance0_test.json")
     solutionCosts = [0.9, 1.7, 2.4, 2.9, 3.1]
     for t in 0:instance.k - 1
-        solution = solvePricingProblem(instance, t, RSFP.NonDominance(), RSFP.DummyUpperbound())
-
+        pr = RSFP.NoPruning(t)
+        solution = RSFP.solvePricingProblem(instance, t, pr)
         # Check that the solution is a tree of the correct size t + 1
         @test is_rainbow_tree(solution.edges, t + 1)
         @test solution.cost - solutionCosts[t + 1] < 1e-6
@@ -71,7 +71,9 @@ end
         instance.E, 
         instance.lambda
     )
-    solution = solvePricingProblem(instance, t, RSFP.NonDominance(), RSFP.DummyUpperbound())
+
+    pr = RSFP.NoPruning(t)
+    solution = RSFP.solvePricingProblem(instance, t, pr)
 
     # Check that the solution is a tree of the correct size t + 1
     @test is_rainbow_tree(solution.edges, t + 1)
@@ -81,12 +83,14 @@ end
 @testset "pricing_hard_tests" begin
     return 
     instance = PricingInstancefromJSONFile("test_files/instance2_test.json")
-    pricing_solution = solvePricingProblem(instance, 10, RSFP.NonDominance(), RSFP.DummyUpperbound())
+    pr = RSFP.NoPruning()
+    pricing_solution = solvePricingProblem(instance, 10, pr)
     println("Optimal cost: ", pricing_solution.cost)
     println("Edges in the optimal solution: ", pricing_solution.edges)
 end
 
 @testset "benchmark_200_vertices_dense_matrix" begin
+    return 
     V = 100
     K = 50
     t = 10

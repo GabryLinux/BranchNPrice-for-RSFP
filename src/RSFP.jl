@@ -6,6 +6,7 @@ include("PricingInstance.jl")
 include("PricingProblem.jl")
 include("PricingDominance.jl")
 include("PricingUpperbound.jl")
+include("PruningStrategies.jl")
 
 
 export PricingProblem, solvePricingProblem, State

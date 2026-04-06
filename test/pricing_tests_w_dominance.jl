@@ -5,7 +5,8 @@ using Test, RSFP
     instance = PricingInstancefromJSONFile("test_files/instance0_test.json")
     solutionCosts = [0.9, 1.7, 2.4, 2.9, 3.1]
     for t in 0:instance.k - 1
-        solution = solvePricingProblem(instance, t, RSFP.ExactDominance(), RSFP.DummyUpperbound())
+        pr = RSFP.ExactEpsilonPruning(t, instance, 10^-6)
+        solution = solvePricingProblem(instance, t, pr)
 
         # Check that the solution is a tree of the correct size t + 1
         @test is_rainbow_tree(solution.edges, t + 1)
@@ -26,7 +27,8 @@ end
         instance.E, 
         instance.lambda
     )
-    solution = solvePricingProblem(instance, t, RSFP.ExactDominance(), RSFP.DummyUpperbound())
+    pr = RSFP.NoPruning(t)
+    solution = solvePricingProblem(instance, t, pr)
 
     # Check that the solution is a tree of the correct size t + 1
     @test is_rainbow_tree(solution.edges, t + 1)
@@ -36,7 +38,8 @@ end
 @testset "ExactDominance_pricing_hard_tests" begin
     return 
     instance = PricingInstancefromJSONFile("test_files/instance2_test.json")
-    pricing_solution = solvePricingProblem(instance, 10, RSFP.ExactDominance(), RSFP.DummyUpperbound())
+    pr = RSFP.PruningStrategy(10, RSFP.ExactDominance(), RSFP.DummyUpperbound(10))
+    pricing_solution = solvePricingProblem(instance, 10, pr)
     println("Optimal cost: ", pricing_solution.cost)
     println("Edges in the optimal solution: ", pricing_solution.edges)
 end

@@ -27,22 +27,29 @@ struct PricingProblem
     priceTraslation::Float64                    # The amount by which we translated the prices to handle negative lambdas (used for re-translation at the end)
     solutionSet::PriorityQueue{State, Float64}  # The set of states to explore, ordered by their cost (decrescent, since we want to maximize it)
 end
-
-
-
-
 ##############################################################################################
 
 
 ############################## Upperbounds ################################
 abstract type AbstractUpperbound end
 
-struct GreatestNodesUpperbound <: AbstractUpperbound end
+mutable struct GreatestNodesUpperbound <: AbstractUpperbound
+    primalState::State
+    t::Int
+    GreatestNodesUpperbound(t::Int) = new(State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), t)
+end
 
-struct DummyUpperbound <: AbstractUpperbound end
+mutable struct DummyUpperbound <: AbstractUpperbound 
+    primalState::State
+    t::Int
+    DummyUpperbound(t::Int) = new(State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), t)
+end
 
-struct GreatestReachableNodesUpperbound <: AbstractUpperbound 
+mutable struct GreatestReachableNodesUpperbound <: AbstractUpperbound 
     reachableNodes::Vector{Vector{BitSet}} # reachableNodes[node, depth] = BitSet of nodes reachable from 'node' within 'depth' steps
+    primalState::State
+    t::Int
+    GreatestReachableNodesUpperbound(reachableNodes::Vector{Vector{BitSet}}, t::Int) = new(reachableNodes, State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), t)
 end
 #############################################################################
 
@@ -53,3 +60,29 @@ struct NonDominance <: AbstractDominance end
 
 struct ExactDominance <: AbstractDominance end
 ################################################################################
+
+################################ Pruning Strategies ############################
+abstract type AbstractPruning end
+
+struct NoPruning <: AbstractPruning 
+    upperbounding::DummyUpperbound
+    NoPruning(t::Int) = new(DummyUpperbound(t))
+end
+
+struct ExactEpsilonPruning <: AbstractPruning
+    t::Int
+    instance::RSFP.PricingInstance
+    dominance::AbstractDominance
+    upperbounding::AbstractUpperbound
+    epsilon::Float64
+
+    ExactEpsilonPruning(t::Int,instance::RSFP.PricingInstance, epsilon::Float64) = new(t, instance, RSFP.ExactDominance(), RSFP.initGRNUpperbound(instance, t), epsilon)
+end
+
+struct TimedStandardPruning <: AbstractPruning 
+    t::Int
+    time_limit::Float64
+    dominance::AbstractDominance
+    upperbounding::AbstractUpperbound
+    epsilon::Float64
+end
