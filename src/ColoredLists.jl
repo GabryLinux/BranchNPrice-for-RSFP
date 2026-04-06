@@ -72,7 +72,9 @@ function dropColor!(cl::ColoredList, color::Int)
     empty!(cl._data[color])   
 end
 
-
+function Base.length(cl::ColoredList)
+    return sum(length.(cl._data))
+end
 
 # Creates a deep copy of the ColoredList, including the sets of edges and the used colors
 function Base.copy(cl::ColoredList)

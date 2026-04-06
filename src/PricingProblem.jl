@@ -72,12 +72,12 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
         # Take the state with the highest cost from the priority queue
         (state, ub) = Base.popfirst!(problem.solutionSet) 
 
-        # --- STATE EXTENSION ---
+        
         for i in 1:length(state.availableEdges._data)
             for edge in state.availableEdges._data[i]
                 
+                # --- STATE EXTENSION ---
                 newState = generateState(problem.instance, state, edge)
-
                 if newState.cost == -Inf
                     continue
                 end
@@ -89,14 +89,15 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
                 ub = upperbounding_pruning(pruningStrategy, newState)
                 # If the upper bound is -Inf, it means that the new state is pruned, so we skip it
                 if ub == -Inf
-                    break
+                    continue
                 end
 
+                # -- PRIMAL BOUND UPDATE ---
                 update_primal_bound(pruningStrategy.upperbounding, newState)
 
                 # -- TERMINATION CHECK ---
                 if termination_condition(pruningStrategy, newState)
-                    break
+                    return RSFP.get_primal_bound(pruningStrategy.upperbounding)
                 end
                 Base.push!(problem.solutionSet, newState => ub)
             end

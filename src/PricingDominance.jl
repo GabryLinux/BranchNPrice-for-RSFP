@@ -85,7 +85,8 @@ function dominance_check(_::SSRDominance, state1::State, state2::State)
 end
 
 function left_dominateRelaxed_right(s1::State, s2::State)
-    if s1.cost >= s2.cost && length(s1.availableEdges) >= length(s2.availableEdges)
+    if s1.cost > s2.cost && length(s1.availableEdges) >= length(s2.availableEdges) || 
+        s1.cost >= s2.cost && length(s1.availableEdges) > length(s2.availableEdges)
         return true
     else
         return false
