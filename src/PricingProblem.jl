@@ -1,14 +1,6 @@
 using RSFP
 using DataStructures
 
-############################################## DATA STRUCTURES ################################################
-
-
-##############################################################################################################
-
-
-
-################################################ ALGORITHMS ##################################################
 
 
 # Initializes the solution set with a state for each node as root, 
@@ -40,15 +32,42 @@ function baseRainbowTrees(instance::PricingInstance, pruningStrategy::RSFP.Abstr
     return PricingProblem(instance, 0.0, solutionSet)
 end
 
+# Extends the old state with the new edge. 
+# If the new node is already visited, it returns a state with -Inf cost, which will be pruned immediately.
+function generateState(instance::PricingInstance, oldState::State, newEdge::Tuple{Int, Int, Int})
+    if newEdge[2] in oldState.visitedNodes
+        return State(
+            oldState.root, 
+            oldState.availableEdges, 
+            oldState.visitedNodes, 
+            oldState.edges, 
+            -Inf
+        )
+    end
 
+    newCost = oldState.cost + instance.lambda[newEdge[2]]
+
+    newVisitedNodes = copy(oldState.visitedNodes)
+    push!(newVisitedNodes, newEdge[2])
+    
+    newEdges = copy(oldState.edges)
+    push!(newEdges, newEdge)
+    
+    newAvailable = copy(oldState.availableEdges)
+    dropColor!(newAvailable, newEdge[3])
+    pushColorList!(newAvailable, instance.E[newEdge[2]])
+
+    return State(
+        oldState.root, 
+        newAvailable, 
+        newVisitedNodes, 
+        newEdges, 
+        newCost
+    )
+end
 
 # From the initial states, we expand by adding edges of different colors until we empty the solution set.
 function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.AbstractPruning)
-    # Dummy states
-    empty_cl = getColorListFromEdges(problem.instance.k, Tuple{Int, Int, Int}[])
-    optPrimalState = State(0, empty_cl, BitSet(), Tuple{Int, Int, Int}[], -Inf)
-    optDualState = State(0, empty_cl, BitSet(), Tuple{Int, Int, Int}[], +Inf) # For primal-dual gap
-    
     while !isempty(problem.solutionSet)
         # Take the state with the highest cost from the priority queue
         (state, ub) = Base.popfirst!(problem.solutionSet) 
@@ -57,43 +76,23 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
         for i in 1:length(state.availableEdges._data)
             for edge in state.availableEdges._data[i]
                 
-                # If node is already visited, we can skip it
-                if edge[2] in state.visitedNodes
+                newState = generateState(problem.instance, state, edge)
+
+                if newState.cost == -Inf
                     continue
                 end
-                
-                # Starting build the next state
-                newCost = state.cost + problem.instance.lambda[edge[2]]
-
-                newVisitedNodes = copy(state.visitedNodes)
-                push!(newVisitedNodes, edge[2])
-                
-                newEdges = copy(state.edges)
-                push!(newEdges, edge)
-                
-                newAvailable = copy(state.availableEdges)
-                dropColor!(newAvailable, edge[3])
-                pushColorList!(newAvailable, problem.instance.E[edge[2]])
-                
-                newState = State(
-                    state.root, 
-                    newAvailable, 
-                    newVisitedNodes, 
-                    newEdges, 
-                    newCost
-                )
                     
                 # --- DOMINANCE CHECK ---
-                RSFP.dominance_pruning!(pruningStrategy, newState, problem.solutionSet)
+                dominance_pruning!(pruningStrategy, newState, problem.solutionSet)
 
                 # -- UPPERBOUND CHECK ---
-                ub = RSFP.upperbounding_pruning(pruningStrategy, newState)
+                ub = upperbounding_pruning(pruningStrategy, newState)
                 # If the upper bound is -Inf, it means that the new state is pruned, so we skip it
                 if ub == -Inf
                     break
                 end
 
-                RSFP.update_primal_bound(pruningStrategy.upperbounding, newState)
+                update_primal_bound(pruningStrategy.upperbounding, newState)
 
                 # -- TERMINATION CHECK ---
                 if termination_condition(pruningStrategy, newState)

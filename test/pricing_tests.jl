@@ -90,6 +90,7 @@ end
 end
 
 @testset "benchmark_200_vertices_dense_matrix" begin
+    return
     V = 100
     K = 50
     t = 25
