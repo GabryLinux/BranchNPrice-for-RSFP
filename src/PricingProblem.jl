@@ -9,7 +9,6 @@ using DataStructures
 
 
 ################################################ ALGORITHMS ##################################################
-include("PricingDominance.jl")
 
 
 # Initializes the solution set with a state for each node as root, 

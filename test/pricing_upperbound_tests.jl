@@ -1,6 +1,5 @@
 using RSFP, Test
 
-include("../src/Types.jl")
 
 @testset "greatest_nodes_upperbound" begin
     instance = RSFP.PricingInstance(

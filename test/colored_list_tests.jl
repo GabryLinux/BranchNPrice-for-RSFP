@@ -1,4 +1,4 @@
-using RSFP, Test
+using Test
 
 include("../src/Types.jl")
 include("../src/ColoredLists.jl")
