@@ -1,15 +1,17 @@
 using RSFP
 
 ################################ Abstract Upperbound ##################################
-
+# It returns the upper bound value for the given state and instance
 function compute_upperbound(_::RSFP.AbstractUpperbound, _::State, _::PricingInstance)
     error("ABSTRACT METHOD")
 end
 
+# It updates the primal bound if the given state is a better solution than the current primal bound
 function update_primal_bound(_::RSFP.AbstractUpperbound, _::State)
     error("ABSTRACT METHOD")
 end
 
+# It returns the current primal state
 function get_primal_bound(ub::RSFP.AbstractUpperbound)
     error("ABSTRACT METHOD")
 end

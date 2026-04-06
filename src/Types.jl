@@ -3,15 +3,15 @@ using DataStructures
 
 ################################## Pricing Instance #####################################
 struct PricingInstance
-    n::Int # Number of vertices
-    k::Int # Number of colors
-    E::Dict{Int, Vector{Tuple{Int, Int, Int}}} # Adjacency list of edges v => u, color
-    lambda::Vector{Float64} # Lambda values for each vertex
+    n::Int                                      # Number of vertices
+    k::Int                                      # Number of colors
+    E::Dict{Int, Vector{Tuple{Int, Int, Int}}}  # Adjacency list of edges v => u, color
+    lambda::Vector{Float64}                     # Lambda values for each vertex
 end
 
 struct ColoredList
     _data::Vector{Set{Tuple{Int, Int, Int}}} # Never directly modify _data, use pushColorList! and dropColor! to maintain consistency
-    _usedColors::BitSet # Set used to keep track of used colors
+    _usedColors::BitSet                      # Set used to keep track of used colors
 end
 
 struct State
@@ -34,21 +34,24 @@ end
 abstract type AbstractUpperbound end
 
 mutable struct GreatestNodesUpperbound <: AbstractUpperbound
-    primalState::State
-    t::Int
+    primalState::State  # The best primal solution found
+    t::Int              # The cardinality of the tree
+
     GreatestNodesUpperbound(t::Int) = new(State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), t)
 end
 
 mutable struct DummyUpperbound <: AbstractUpperbound 
-    primalState::State
-    t::Int
+    primalState::State  # The best primal solution found
+    t::Int              # The cardinality of the tree
+
     DummyUpperbound(t::Int) = new(State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), t)
 end
 
 mutable struct GreatestReachableNodesUpperbound <: AbstractUpperbound 
-    reachableNodes::Vector{Vector{BitSet}} # reachableNodes[node, depth] = BitSet of nodes reachable from 'node' within 'depth' steps
-    primalState::State
-    t::Int
+    reachableNodes::Vector{Vector{BitSet}}  # reachableNodes[node, depth] = BitSet of nodes reachable from 'node' within 'depth' steps
+    primalState::State                      # The best primal solution found    
+    t::Int                                  # The cardinality of the tree
+
     GreatestReachableNodesUpperbound(reachableNodes::Vector{Vector{BitSet}}, t::Int) = new(reachableNodes, State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), t)
 end
 #############################################################################
@@ -59,30 +62,36 @@ abstract type AbstractDominance end
 struct NonDominance <: AbstractDominance end
 
 struct ExactDominance <: AbstractDominance end
+
+struct SSRDominance <: AbstractDominance end
 ################################################################################
 
 ################################ Pruning Strategies ############################
 abstract type AbstractPruning end
 
 struct NoPruning <: AbstractPruning 
-    upperbounding::DummyUpperbound
+    upperbounding::DummyUpperbound # Used only to keep track of the best primal solution found.
+
+    # t is the cardinality of the tree, needed to initialize the upperbound
     NoPruning(t::Int) = new(DummyUpperbound(t))
 end
 
 struct ExactEpsilonPruning <: AbstractPruning
-    t::Int
-    instance::RSFP.PricingInstance
-    dominance::AbstractDominance
-    upperbounding::AbstractUpperbound
-    epsilon::Float64
+    t::Int                              # The cardinality of the tree   
+    instance::RSFP.PricingInstance      # The original instance of the problem, needed to compute the upperbound
+    dominance::AbstractDominance        # The dominance relation used to prune the states
+    upperbounding::AbstractUpperbound   # The upperbound used to prune the states
+    epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
 
     ExactEpsilonPruning(t::Int,instance::RSFP.PricingInstance, epsilon::Float64) = new(t, instance, RSFP.ExactDominance(), RSFP.initGRNUpperbound(instance, t), epsilon)
 end
 
-struct TimedStandardPruning <: AbstractPruning 
-    t::Int
-    time_limit::Float64
-    dominance::AbstractDominance
-    upperbounding::AbstractUpperbound
-    epsilon::Float64
+struct MaxTimePruning <: AbstractPruning 
+    t::Int                              # The cardinality of the tree   
+    time_limit::Float64                 # The time limit for the pruning process
+    dominance::AbstractDominance        # The dominance relation used to prune the states
+    upperbounding::AbstractUpperbound   # The upperbound used to prune the states
+    epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
 end
+
+#############################################################################################
