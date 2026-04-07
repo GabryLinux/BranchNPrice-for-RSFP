@@ -1,5 +1,5 @@
 using RSFP
-
+using Distributions
 
 ############################## ABSTRACT PRUNING ##############################
 # Defines the conditions for upperbounding a solution
@@ -216,4 +216,32 @@ function termination_condition(pruningStrat::TimeoutExtremePruning, state::State
     else
         return false
     end
+end
+
+####################################################################################################
+
+######################################### TERP Pruning #############################################
+
+function checkTimeout(tep::TERPpruning)
+    checkTimeout(tep.tePruning)
+end
+
+function upperbounding_pruning(pruningStrat::TERPpruning, state::State)
+    return upperbounding_pruning(pruningStrat.tePruning, state)
+end
+
+function dominance_pruning!(pruningStrat::TERPpruning, newSolution::State, solutionSet::PriorityQueue{State, Float64})
+    dominance_pruning!(pruningStrat.tePruning, newSolution, solutionSet)
+end
+
+
+function termination_condition(pruningStrat::TERPpruning, state::State)
+    p = Binomial(1, pruningStrat.probability)
+    if rand(p, 1)[1] == 1
+        # Generate a random primal solution by completing the current state with the greedy algorithm
+        @info "Generating random primal solution with greedy algorithm..."
+        greedy_solution = greedyRainbowTree(pruningStrat.tePruning.instance, pruningStrat.tePruning.t, state)
+        update_primal_bound(pruningStrat.tePruning.upperbounding, greedy_solution)
+    end
+    return termination_condition(pruningStrat.tePruning, state)
 end

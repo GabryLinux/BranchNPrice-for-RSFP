@@ -102,4 +102,13 @@ mutable struct TimeoutExtremePruning <: AbstractPruning
     TimeoutExtremePruning(t::Int, instance::RSFP.PricingInstance, time_limit::Int, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), time_limit, epsilon, time(), false, Inf)
 end
 
+# Timeout Extreme with Random Primal generation (TERP) Pruning
+mutable struct TERPpruning <: AbstractPruning 
+    tePruning::TimeoutExtremePruning
+    upperbounding::AbstractUpperbound # The upperbound used to prune the states, we keep it here to be able to update the primal bound with the random solutions generated
+    probability::Float64 # The probability of generating a random primal solution at each iteration, 
+    # used to balance exploration and exploitation
+    TERPpruning(t::Int, instance::RSFP.PricingInstance, time_limit::Int, epsilon::Float64, probability::Float64) = new(TimeoutExtremePruning(t, instance, time_limit, epsilon), initGRNUpperbound(instance, t), probability)
+end
+
 #############################################################################################
