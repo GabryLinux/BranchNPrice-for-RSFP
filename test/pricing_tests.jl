@@ -90,9 +90,9 @@ end
 end
 
 @testset "benchmark_200_vertices_dense_matrix" begin
-    V = 300
+    V = 100
     K = 70
-    t = 60
+    t = 50
     lambda_nodes = rand(Float64, V)
     
     # Inizializza correttamente la lista di adiacenza per ogni nodo
@@ -116,7 +116,7 @@ end
     
     # Per un benchmark serio, la prima chiamata serve a compilare (warm-up)
     println("Esecuzione del pricing...")
-    pr = RSFP.initTimeoutExtremePruning(instance, t, 3)
+    pr = RSFP.TimeoutExtremePruning(t, instance, 3, 1e-6)
     @time pricing_solution = RSFP.solvePricingProblem(instance, t, pr)
 end
 

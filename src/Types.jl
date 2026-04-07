@@ -98,6 +98,8 @@ mutable struct TimeoutExtremePruning <: AbstractPruning
     start_time::Float64                 # The time at which the exact pruning process started, used to check for timeout
     timed_out::Bool                     # A flag to indicate whether the timeout has occurred
     PrimalDualGap::Float64              # After the termination of the algorithm, the gap between the best primal solution found and the best dual solution found, used to evaluate the quality of the solutions found
+
+    TimeoutExtremePruning(t::Int, instance::RSFP.PricingInstance, time_limit::Int, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), time_limit, epsilon, time(), false, Inf)
 end
 
 #############################################################################################

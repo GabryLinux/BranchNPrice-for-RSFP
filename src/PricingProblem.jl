@@ -85,23 +85,15 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
                 # --- DOMINANCE CHECK ---
                 dominance_pruning!(pruningStrategy, newState, problem.solutionSet)
 
-                # -- UPPERBOUND CHECK ---
-                ub = upperbounding_pruning(pruningStrategy, newState)
-
-                # If the upper bound is -Inf, it means we found the optimal solution
-                if isinf(ub)
-                    return RSFP.get_primal_bound(pruningStrategy.upperbounding)
-                end
-
                 # -- PRIMAL BOUND UPDATE ---
                 update_primal_bound(pruningStrategy.upperbounding, newState)
-
 
                 # -- TERMINATION CHECK ---
                 if termination_condition(pruningStrategy, newState)
                     return RSFP.get_primal_bound(pruningStrategy.upperbounding)
                 end
-                Base.push!(problem.solutionSet, newState => ub)
+                ub = upperbounding_pruning(pruningStrategy, newState)
+                !isinf(ub) && Base.push!(problem.solutionSet, newState => ub)
             end
         end
 

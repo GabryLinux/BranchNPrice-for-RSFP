@@ -3,7 +3,7 @@ using Test, RSFP
 @testset "TimeoutExtremePruning_test" begin
     seconds = 1
     instance = PricingInstancefromJSONFile("test_files/instance0_test.json")
-    pruningStrategy = RSFP.initTimeoutExtremePruning(instance, 4, seconds)
+    pruningStrategy = RSFP.TimeoutExtremePruning(4, instance, seconds, 1e-6)
     @test pruningStrategy.dominance isa RSFP.ExactDominance
     sleep(seconds + 0.5) # Wait for the timeout to trigger
     RSFP.checkTimeout(pruningStrategy) # Manually trigger the timeout check

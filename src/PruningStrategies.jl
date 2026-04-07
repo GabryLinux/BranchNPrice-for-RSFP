@@ -79,9 +79,6 @@ end
 
 
 ############################# Timeout Extreme Pruning ############################
-function initTimeoutExtremePruning(instance::PricingInstance, t::Int, time_limit::Int)
-    return TimeoutExtremePruning(t, instance, ExactDominance(), initGRNUpperbound(instance, t), time_limit, 10^(-6), time(), false, Inf)
-end
 
 function checkTimeout(tep::TimeoutExtremePruning)
     if tep.timed_out
@@ -96,7 +93,7 @@ function checkTimeout(tep::TimeoutExtremePruning)
     elseif elapsed >= tep.time_limit && !(tep.dominance isa SSRDominance)
         @warn "FIRST TIME LIMIT. Relaxing Dominance Conditions."
         tep.dominance = SSRDominance()
-        tep.epsilon = 0.1 # Extreme pruning
+        tep.epsilon = sqrt(tep.epsilon) # Extreme pruning
     end
 end
 
