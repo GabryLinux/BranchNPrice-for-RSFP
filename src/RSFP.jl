@@ -1,12 +1,12 @@
 module RSFP
 
-include("Types.jl")
-include("ColoredLists.jl")
-include("PricingInstance.jl")
-include("PricingProblem.jl")
-include("PricingDominance.jl")
-include("PricingUpperbound.jl")
-include("PruningStrategies.jl")
+include("Pricing/Types.jl")
+include("Pricing/ColoredLists.jl")
+include("Pricing/PricingInstance.jl")
+include("Pricing/PricingProblem.jl")
+include("Pricing/PricingDominance.jl")
+include("Pricing/PricingUpperbound.jl")
+include("Pricing/PruningStrategies.jl")
 
 
 export PricingProblem, solvePricingProblem, State

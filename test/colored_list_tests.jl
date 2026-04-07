@@ -1,7 +1,7 @@
 using Test
 
-include("../src/Types.jl")
-include("../src/ColoredLists.jl")
+include("../src/Pricing/Types.jl")
+include("../src/Pricing/ColoredLists.jl")
 
 @testset "colored_list_init_test" begin
     cl1 = getColorListFromEdges(3, [(1,2,1)])
