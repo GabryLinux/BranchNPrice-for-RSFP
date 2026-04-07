@@ -1,6 +1,7 @@
 using RSFP
 using DataStructures
-
+using ThreadsX
+import Base.Threads
 
 
 # Initializes the solution set with a state for each node as root, 
@@ -75,7 +76,6 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
         
         for i in 1:length(state.availableEdges._data)
             for edge in state.availableEdges._data[i]
-                
                 # --- STATE EXTENSION ---
                 newState = generateState(problem.instance, state, edge)
                 if newState.cost == -Inf
@@ -90,7 +90,6 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
 
                 # If the upper bound is -Inf, it means we found the optimal solution
                 if isinf(ub)
-                    print("UPPERBOUNDED")
                     return RSFP.get_primal_bound(pruningStrategy.upperbounding)
                 end
 
@@ -105,13 +104,16 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
                 Base.push!(problem.solutionSet, newState => ub)
             end
         end
+
+        state = nothing # Liberiamo memoria, visto che state è già stato rimosso dalla coda e non ci serve più
     end
     
     return RSFP.get_primal_bound(pruningStrategy.upperbounding)
 end
 
-# The main function to solve the pricing problem. 
-# Always call this function from the outside.
+
+
+# It finds the optimal rainbow tree of cardinality t (edges) using the given pruning strategy
 function solvePricingProblem(instance::PricingInstance, t::Int, pruningStrategy::RSFP.AbstractPruning)
     # Price Normalization
     minLambda = minimum(instance.lambda)
@@ -143,4 +145,25 @@ function solvePricingProblem(instance::PricingInstance, t::Int, pruningStrategy:
     )
     
     return retraslated_optSolution
+end
+
+# Solves the pricing problem for all t from 2 to T in parallel, using the given pruning strategy. 
+# It uses a parallized implementation of solvePricingProblem.
+function solveAllT(instance::PricingInstance, T::Int, pruningStrategy::RSFP.AbstractPruning)
+    t_values = 2:T
+    
+    println("Avvio risoluzione parallela per t da 2 a $T su $(Threads.nthreads()) thread...")
+    
+    # Risolviamo ogni t in parallelo
+    # Nota: deepcopy(pruningStrategy) è importante se la strategia mantiene stati interni 
+    # (come il miglior costo trovato finora) per evitare interferenze tra thread.
+    results = ThreadsX.map(t_values) do t
+        # Se la strategia ha un bound globale, meglio passarne una copia pulita
+        local_strategy = deepcopy(pruningStrategy) 
+        solution = solvePricingProblem(instance, t, local_strategy)
+        @info "Solved for t = $t with cost = $(solution.cost)"
+        return solution
+    end
+    
+    return results # Ritorna un vettore di State, uno per ogni t
 end
