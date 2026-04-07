@@ -93,3 +93,28 @@ function left_dominateRelaxed_right(s1::State, s2::State)
     end
 end
 ###################################################################################
+
+
+
+################################ GREEDY DOMINANCE #################################
+## S1 dominates S2 if it has higher cost and at least the same available edges (or more)
+
+function dominance_check(_::GreedyDominance, state1::State, state2::State)
+    # Let's check if state1 dominates state2
+    if left_dominateGreedy_right(state1, state2)
+        return 1
+    # Let's check if state2 dominates state1
+    elseif left_dominateGreedy_right(state2, state1) 
+        return -1
+    else
+        return 0
+    end
+end
+
+function left_dominateGreedy_right(s1::State, s2::State)
+    if s1.cost >= s2.cost 
+        return true
+    else
+        return false
+    end
+end

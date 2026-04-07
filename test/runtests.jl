@@ -28,3 +28,7 @@ end
 @testset "pricing_tests_w_upperbound" begin
     include("pricing_tests_w_upperbound.jl")
 end
+
+@testset "pricing_pruning_tests" begin
+    include("pricing_pruning_tests.jl")
+end

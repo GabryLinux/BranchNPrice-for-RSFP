@@ -125,7 +125,7 @@ end
 
 function update_primal_bound(ub::RSFP.GreatestReachableNodesUpperbound, state::RSFP.State)
     if length(state.edges) == ub.t && state.cost > ub.primalState.cost
-        ub.primalState = state
+        ub.primalState = copy(state)
     end
 end
 

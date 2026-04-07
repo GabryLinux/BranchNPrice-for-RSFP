@@ -64,6 +64,8 @@ struct NonDominance <: AbstractDominance end
 struct ExactDominance <: AbstractDominance end
 
 struct SSRDominance <: AbstractDominance end
+
+struct GreedyDominance <: AbstractDominance end
 ################################################################################
 
 ################################ Pruning Strategies ############################
@@ -86,12 +88,16 @@ struct ExactEpsilonPruning <: AbstractPruning
     ExactEpsilonPruning(t::Int,instance::RSFP.PricingInstance, epsilon::Float64) = new(t, instance, RSFP.ExactDominance(), RSFP.initGRNUpperbound(instance, t), epsilon)
 end
 
-struct MaxTimePruning <: AbstractPruning 
+mutable struct TimeoutExtremePruning <: AbstractPruning 
     t::Int                              # The cardinality of the tree   
-    time_limit::Float64                 # The time limit for the pruning process
+    instance::RSFP.PricingInstance      # The original instance of the problem, needed to compute the upperbound
     dominance::AbstractDominance        # The dominance relation used to prune the states
     upperbounding::AbstractUpperbound   # The upperbound used to prune the states
+    time_limit::Int                     # The milliseconds for the exact pruning process
     epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
+    start_time::Float64                 # The time at which the exact pruning process started, used to check for timeout
+    timed_out::Bool                     # A flag to indicate whether the timeout has occurred
+    PrimalDualGap::Float64              # After the termination of the algorithm, the gap between the best primal solution found and the best dual solution found, used to evaluate the quality of the solutions found
 end
 
 #############################################################################################

@@ -68,10 +68,10 @@ end
 
 # From the initial states, we expand by adding edges of different colors until we empty the solution set.
 function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.AbstractPruning)
+    #print("\n\nStarting the search...\n")
     while !isempty(problem.solutionSet)
         # Take the state with the highest cost from the priority queue
-        (state, ub) = Base.popfirst!(problem.solutionSet) 
-
+        (state, ub) = Base.popfirst!(problem.solutionSet)         
         
         for i in 1:length(state.availableEdges._data)
             for edge in state.availableEdges._data[i]
@@ -87,13 +87,16 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
 
                 # -- UPPERBOUND CHECK ---
                 ub = upperbounding_pruning(pruningStrategy, newState)
-                # If the upper bound is -Inf, it means that the new state is pruned, so we skip it
-                if ub == -Inf
-                    continue
+
+                # If the upper bound is -Inf, it means we found the optimal solution
+                if isinf(ub)
+                    print("UPPERBOUNDED")
+                    return RSFP.get_primal_bound(pruningStrategy.upperbounding)
                 end
 
                 # -- PRIMAL BOUND UPDATE ---
                 update_primal_bound(pruningStrategy.upperbounding, newState)
+
 
                 # -- TERMINATION CHECK ---
                 if termination_condition(pruningStrategy, newState)

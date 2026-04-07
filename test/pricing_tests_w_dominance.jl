@@ -5,7 +5,7 @@ using Test, RSFP
     instance = PricingInstancefromJSONFile("test_files/instance0_test.json")
     solutionCosts = [0.9, 1.7, 2.4, 2.9, 3.1]
     for t in 0:instance.k - 1
-        pr = RSFP.ExactEpsilonPruning(t, instance, 10^-6)
+        pr = RSFP.ExactEpsilonPruning(t, instance, 10^-3)
         solution = solvePricingProblem(instance, t, pr)
 
         # Check that the solution is a tree of the correct size t + 1
@@ -27,7 +27,7 @@ end
         instance.E, 
         instance.lambda
     )
-    pr = RSFP.NoPruning(t)
+    pr = RSFP.ExactEpsilonPruning(t, instance, 10^-3)
     solution = solvePricingProblem(instance, t, pr)
 
     # Check that the solution is a tree of the correct size t + 1

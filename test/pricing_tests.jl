@@ -91,9 +91,9 @@ end
 
 @testset "benchmark_200_vertices_dense_matrix" begin
     return
-    V = 100
+    V = 200
     K = 50
-    t = 25
+    t = 50
     lambda_nodes = rand(Float64, V)
     
     # Inizializza correttamente la lista di adiacenza per ogni nodo
@@ -117,7 +117,8 @@ end
     
     # Per un benchmark serio, la prima chiamata serve a compilare (warm-up)
     println("Esecuzione del pricing...")
-    pr = RSFP.ExactEpsilonPruning(t, instance, 10^-6)
+    pr = RSFP.initTimeoutExtremePruning(instance, t, 3)
     @time pricing_solution = RSFP.solvePricingProblem(instance, t, pr)
+    print("Gap primal-dual: ", pr.PrimalDualGap)
 end
 

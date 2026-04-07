@@ -32,3 +32,12 @@ function PricingInstancefromJSONFile(filename::String)
     end
 end
 
+function Base.copy(state::State)
+    return State(
+        state.root, 
+        copy(state.availableEdges), 
+        copy(state.visitedNodes), 
+        copy(state.edges), 
+        state.cost
+    )
+end
