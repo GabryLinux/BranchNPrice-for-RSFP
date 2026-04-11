@@ -56,7 +56,19 @@ function generateState(instance::PricingInstance, oldState::State, newEdge::Tupl
     
     newAvailable = copy(oldState.availableEdges)
     dropColor!(newAvailable, newEdge[3])
-    pushColorList!(newAvailable, instance.E[newEdge[2]])
+    # If the colors of the new vertex are not available, we cannot add it to the tree 
+    if !areColorsAvailable(newAvailable, instance.vertexColors[newEdge[2]])
+        return State(
+            oldState.root, 
+            oldState.availableEdges, 
+            oldState.visitedNodes, 
+            oldState.edges, 
+            -Inf
+        )
+    end
+
+    pushColorList!(newAvailable, instance.E[newEdge[2]], instance.vertexColors[newEdge[2]])
+    
 
     return State(
         oldState.root, 

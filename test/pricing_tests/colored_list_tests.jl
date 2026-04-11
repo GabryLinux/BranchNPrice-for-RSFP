@@ -40,8 +40,18 @@ end
     cl = getColorListFromEdges(3, [(1,2,1), (2,3,2), (3,4,3)])
     dropColor!(cl, 2)
     
-    pushColorList!(cl, [(2,3,2)])
+    pushColorList!(cl, [(2,3,2)], BitSet())
     @test length(cl._data[1]) == 1
     @test length(cl._data[2]) == 0
     @test length(cl._data[3]) == 1
+end
+
+@testset "vertex_color_push_test" begin
+    cl = getColorListFromEdges(5, [(1,2,1), (2,3,2), (3,4,3)])
+    pushColorList!(cl, [(5,6,4), (6,7,5)], BitSet([5]))
+    @test length(cl._data[1]) == 1
+    @test length(cl._data[2]) == 1
+    @test length(cl._data[3]) == 1
+    @test length(cl._data[4]) == 1
+    @test length(cl._data[5]) == 0
 end

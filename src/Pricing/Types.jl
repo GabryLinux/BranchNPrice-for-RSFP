@@ -7,9 +7,14 @@ struct PricingInstance
     k::Int                                      # Number of colors
     E::Dict{Int, Vector{Tuple{Int, Int, Int}}}  # Adjacency list of edges v => u, color
     lambda::Vector{Float64}                     # Lambda values for each vertex
+    vertexColors::Vector{BitSet}                # The colors of each vertex
+
+    PricingInstance(n::Int, k::Int, E::Dict{Int, Vector{Tuple{Int, Int, Int}}}, lambda::Vector{Float64}, vertexColors::Vector{BitSet}) = new(n, k, E, lambda, vertexColors)
+    PricingInstance(n::Int, k::Int, E::Dict{Int, Vector{Tuple{Int, Int, Int}}}, lambda::Vector{Float64}) = new(n, k, E, lambda, [BitSet() for _ in 1:n])
+    PricingInstance(n::Int, k::Int, E::Dict{Int, Vector}, lambda::Vector{Float64}) = new(n, k, Dict{Int, Vector{Tuple{Int, Int, Int}}}(v => Vector{Tuple{Int, Int, Int}}(E[v]) for v in 1:n), lambda, [BitSet() for _ in 1:n])
 end
 
-struct ColoredList
+mutable struct ColoredList
     _data::Vector{Set{Tuple{Int, Int, Int}}} # Never directly modify _data, use pushColorList! and dropColor! to maintain consistency
     _usedColors::BitSet                      # Set used to keep track of used colors
 end

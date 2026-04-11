@@ -21,8 +21,15 @@ function PricingInstanceFromJSON(jsonString::String)
         push!(E[u], (u, v, color))
         push!(E[v], (v, u, color))
     end
-    lambda = json["lambda_nodes"]
-    return PricingInstance(n, k, E, lambda)
+    lambda = convert(Vector{Float64}, json["lambda_nodes"])
+
+    vertexColors = [BitSet() for _ in 1:n]
+    if haskey(json, "vertex_colors")
+        for (v, colors) in json["vertex_colors"]
+            vertexColors[v] = BitSet(colors)
+        end
+    end
+    return PricingInstance(n, k, E, lambda, vertexColors)
 end
 
 function PricingInstancefromJSONFile(filename::String)
