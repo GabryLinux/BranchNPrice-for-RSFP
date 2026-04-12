@@ -98,7 +98,7 @@ mutable struct TimeoutExtremePruning <: AbstractPruning
     instance::RSFP.PricingInstance      # The original instance of the problem, needed to compute the upperbound
     dominance::AbstractDominance        # The dominance relation used to prune the states
     upperbounding::AbstractUpperbound   # The upperbound used to prune the states
-    time_limit::Int                     # The milliseconds for the exact pruning process
+    time_limit::Int                     # The seconds for the exact pruning process
     epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
     start_time::Float64                 # The time at which the exact pruning process started, used to check for timeout
     timed_out::Bool                     # A flag to indicate whether the timeout has occurred

@@ -163,7 +163,7 @@ function solveAllT(instance::PricingInstance, T::Int, pruningStrategy::RSFP.Abst
     # (come il miglior costo trovato finora) per evitare interferenze tra thread.
     results = ThreadsX.map(t_values) do t
         # Se la strategia ha un bound globale, meglio passarne una copia pulita
-        local_strategy = deepcopy(pruningStrategy) 
+        local_strategy = TimeoutExtremePruning(t, instance, 1, 10^-4) 
         solution = solvePricingProblem(instance, t, local_strategy)
         @info "Solved for t = $t with cost = $(solution.cost)"
         return solution
@@ -171,3 +171,4 @@ function solveAllT(instance::PricingInstance, T::Int, pruningStrategy::RSFP.Abst
     
     return results # Ritorna un vettore di State, uno per ogni t
 end
+
