@@ -1,24 +1,44 @@
 import JuMP
 
+########################################### MAIN DATA STRUCTURES ############################################
+
+# It represents a column in the master problem, i.e., a rainbow tree with its cost and the set of nodes it covers
 struct Column 
-    cost::Float64
-    nodes::BitSet
+    cost::Float64   # The reduced cost of the column (rainbow tree)
+    nodes::BitSet   # The set of nodes covered by the rainbow tree
 end
 
+# It represents the context of the column generation, i.e., the master problem and the current set of columns
 struct colgenContext
-    model::JuMP.Model
-    instance::RSFPInstance
-    columns::Vector{Column} # List of columns (rainbow trees) currently in the master problem
+    model::JuMP.Model           # The JuMP model representing the master problem
+    instance::RSFPInstance      # The original instance of the problem
+    columns::Vector{Column}     # List of columns (rainbow trees) currently in the master problem
 end
 
+##############################################################################################################
+
+########################################### COLUMN GENERATION INIZIALIZATIONS ################################
+# It represents the initialization strategy for the column generation, i.e., how to generate the initial columns to start the algorithm
 abstract type CGInitialization end
 
 # Dummy initialization strategy just add a column for each vertex
 # The initial feasible solution is the one where each vertex is covered by a single rainbow tree (column)
 struct DummyCGInitialization <: CGInitialization end
 
+################################################################################################################
 
+
+########################################### PRICING ALGORITHMS ##############################################
+# It represents the algorithm used to solve the pricing problem, 
+# i.e., how to find new columns (rainbow trees) with negative reduced cost to add to the master problem.
+# It has to return only one column.
 abstract type AbstractPricingAlgorithm end
 
+# It is the Pricing Algorithm with TimeoutExtremePruning as pruning strategy.
 struct TimeLimitPricingAlgorithm <: AbstractPricingAlgorithm
+    MAX_SECONDS::Int       # The maximum number of seconds the algorithm is allowed to run
+    epsilon::Float64       # The precision value used for pruning
+    TimeLimitPricingAlgorithm(MAX_SECONDS::Int, epsilon::Float64) = new(MAX_SECONDS, epsilon)
 end
+
+################################################################################################################

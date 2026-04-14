@@ -98,13 +98,17 @@ mutable struct TimeoutExtremePruning <: AbstractPruning
     instance::RSFP.PricingInstance      # The original instance of the problem, needed to compute the upperbound
     dominance::AbstractDominance        # The dominance relation used to prune the states
     upperbounding::AbstractUpperbound   # The upperbound used to prune the states
-    time_limit::Int                     # The seconds for the exact pruning process
+    MAX_SECONDS::Int                    # The MAX SECONDS the algorithm is allowed to run.
     epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
     start_time::Float64                 # The time at which the exact pruning process started, used to check for timeout
     timed_out::Bool                     # A flag to indicate whether the timeout has occurred
     PrimalDualGap::Float64              # After the termination of the algorithm, the gap between the best primal solution found and the best dual solution found, used to evaluate the quality of the solutions found
 
-    TimeoutExtremePruning(t::Int, instance::RSFP.PricingInstance, time_limit::Int, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), time_limit, epsilon, time(), false, Inf)
+    TimeoutExtremePruning(t::Int, instance::RSFP.PricingInstance, MAX_SECONDS::Int, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), MAX_SECONDS, epsilon, time(), false, Inf)
+
+    # It creates a TimeoutExtremePruning without a specified t. It is intended to be used when 
+    # we want to update the t value of the pruning strategy using update_t 
+    TimeoutExtremePruning(instance::RSFP.PricingInstance, MAX_SECONDS::Int, epsilon::Float64) = new(0, instance, ExactDominance(), initGRNUpperbound(instance, 0), MAX_SECONDS, epsilon, time(), false, Inf)
 end
 
 # Timeout Extreme with Random Primal generation (TERP) Pruning

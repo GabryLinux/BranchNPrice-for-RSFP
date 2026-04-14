@@ -19,6 +19,11 @@ function termination_condition(pruningStrat::AbstractPruning, state::State)
     error("ABSTRACT METHOD")
 end
 
+# Return a new instance of pruning strategy with a new maximum cardinality.
+function update_t(pruningStrat::AbstractPruning, new_t::Int)
+    error("ABSTRACT METHOD")
+end
+
 ##############################################################################
 
 
@@ -78,7 +83,7 @@ end
 
 
 
-############################# Timeout Extreme Pruning ############################
+############################# TIMEOUT EXTREME PRUNING ############################
 
 function checkTimeout(tep::TimeoutExtremePruning)
     if tep.timed_out
@@ -87,11 +92,11 @@ function checkTimeout(tep::TimeoutExtremePruning)
 
     elapsed = time() - tep.start_time
 
-    if elapsed >= 2 * tep.time_limit
-        @warn "SECOND TIME LIMIT. Returning best primal."
+    if elapsed >= tep.MAX_SECONDS
+        @warn "MAX TIME LIMIT. Returning best primal."
         tep.timed_out = true
-    elseif elapsed >= tep.time_limit && !(tep.dominance isa SSRDominance)
-        @warn "FIRST TIME LIMIT. Relaxing Dominance Conditions."
+    elseif elapsed >= tep.MAX_SECONDS/2 && !(tep.dominance isa SSRDominance)
+        @warn "HALF TIME LIMIT. Relaxing Dominance Conditions."
         tep.dominance = SSRDominance()
         tep.epsilon = sqrt(tep.epsilon) # Extreme pruning
     end
@@ -106,6 +111,10 @@ function upperbounding_pruning(pruningStrat::TimeoutExtremePruning, state::State
     else
         return ub
     end
+end
+
+function update_t(pruningStrat::TimeoutExtremePruning, new_t::Int)
+    return TimeoutExtremePruning(new_t, pruningStrat.instance, pruningStrat.MAX_SECONDS, pruningStrat.epsilon)
 end
 
 function dominance_pruning!(pruningStrat::TimeoutExtremePruning, newSolution::State, solutionSet::PriorityQueue{State, Float64})
@@ -201,9 +210,8 @@ function termination_condition(pruningStrat::TimeoutExtremePruning, state::State
     if pruningStrat.timed_out
         @warn "TIME OUT!"
         if isinf(pruningStrat.PrimalDualGap)
-            # If no primal solution found.
-            # state will be the best solution found so far
-            # We compute the greedy rainbow tree starting from it, to return a good primal solution.
+            # If no primal solution found: starting from the best solution found so far
+            # We compute the greedy rainbow tree, to return a good primal solution.
             greedy_solution = greedyRainbowTree(pruningStrat.instance, pruningStrat.t, state)
             update_primal_bound(pruningStrat.upperbounding, greedy_solution)
             pruningStrat.PrimalDualGap = min(pruningStrat.PrimalDualGap, abs(ub - get_primal_bound(pruningStrat.upperbounding).cost)/(abs(ub) + 1e-6))

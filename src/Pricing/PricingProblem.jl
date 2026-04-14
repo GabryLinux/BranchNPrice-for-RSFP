@@ -151,20 +151,20 @@ function solvePricingProblem(instance::PricingInstance, t::Int, pruningStrategy:
     return retraslated_optSolution
 end
 
-# Solves the pricing problem for all t from 2 to T in parallel, using the given pruning strategy. 
-# It uses a parallized implementation of solvePricingProblem.
-function solveAllT(instance::PricingInstance, T::Int, pruningStrategy::RSFP.AbstractPruning)
+# TODO : implementare una versione più intelligente (?)
+# Solves the pricing problem for all t from 2 to k, using the given pruning strategy. 
+# It parallelizes the computation across multiple threads if available.
+function solvePricingProblem(instance::PricingInstance, pruningStrategy::RSFP.AbstractPruning)
+    T = instance.k - 1 # The maximum cardinality of a rainbow tree is k-1, since we cannot use more than k colors
     t_values = 2:T
     
-    println("Avvio risoluzione parallela per t da 2 a $T su $(Threads.nthreads()) thread...")
+    @info "Solving pricing problem for t in 2:$T using $(Threads.nthreads()) threads..."
     
-    # Risolviamo ogni t in parallelo
-    # Nota: deepcopy(pruningStrategy) è importante se la strategia mantiene stati interni 
-    # (come il miglior costo trovato finora) per evitare interferenze tra thread.
     results = ThreadsX.map(t_values) do t
-        # Se la strategia ha un bound globale, meglio passarne una copia pulita
-        local_strategy = TimeoutExtremePruning(t, instance, 1, 10^-4) 
+
+        local_strategy = update_t(pruningStrategy, t)
         solution = solvePricingProblem(instance, t, local_strategy)
+
         @info "Solved for t = $t with cost = $(solution.cost)"
         return solution
     end

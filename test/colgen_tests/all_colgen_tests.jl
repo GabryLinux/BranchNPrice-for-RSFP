@@ -99,8 +99,7 @@ end
         ), 
     )
     node = RSFP.TreeNode(nothing, Vector{RSFP.TreeNode}(), Vector{RSFP.PricingConstraint}())
-    colgen = RSFP.solveMasterProblem(node, RSFP.GlobalState([1], Inf, 0.0, instance), TimeLimitPricingAlgorithm())
-    #column = solvePricingProblem(TimeLimitPricingAlgorithm(), instance, [-0.0, -0.0, 0.0, -1.0, -0.0, -1.0], RSFP.colgenContext(JuMP.Model(), instance, Vector{RSFP.Column}()))
+    colgen = RSFP.solveMasterProblem(node, RSFP.GlobalState([1], Inf, 0.0, instance), RSFP.TimeLimitPricingAlgorithm(10, 1.0))
     all_vars = JuMP.all_variables(colgen.model)
 
     # Valori corrispondenti
@@ -108,13 +107,13 @@ end
 
     # Stampa
     for (idx, var) in enumerate(all_vars)
-        println("Variabile $idx: ", value(var))
+        #println("Variabile $idx: ", value(var))
     end
 
     # Stampa
     for (idx, var) in enumerate(all_vars)
         if value(var) == 1.0
-            println(colgen.columns[idx].nodes)
+            #println(colgen.columns[idx].nodes)
         end
     end
 end
@@ -145,8 +144,7 @@ end
         ),
     )
     node = RSFP.TreeNode(nothing, Vector{RSFP.TreeNode}(), Vector{RSFP.PricingConstraint}())
-    colgen = RSFP.solveMasterProblem(node, RSFP.GlobalState([1], Inf, 0.0, instance), TimeLimitPricingAlgorithm())
-    #column = solvePricingProblem(TimeLimitPricingAlgorithm(), instance, [-0.0, -0.0, 0.0, -1.0, -0.0, -1.0], RSFP.colgenContext(JuMP.Model(), instance, Vector{RSFP.Column}()))
+    colgen = RSFP.solveMasterProblem(node, RSFP.GlobalState([1], Inf, 0.0, instance), RSFP.TimeLimitPricingAlgorithm(10, 1.0))
     all_vars = JuMP.all_variables(colgen.model)
 
     # Valori corrispondenti
@@ -154,13 +152,13 @@ end
 
     # Stampa
     for (idx, var) in enumerate(all_vars)
-        println("Variabile $idx: ", value(var))
+        #println("Variabile $idx: ", value(var))
     end
 
     # Stampa
     for (idx, var) in enumerate(all_vars)
         if value(var) == 1.0
-            println(colgen.columns[idx].nodes)
+            #println(colgen.columns[idx].nodes)
         end
     end
 end
