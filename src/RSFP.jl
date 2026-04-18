@@ -1,9 +1,11 @@
 module RSFP
 
 include("Types.jl")
-include("ColGen/Types.jl")
-
 include("Pricing/Types.jl")
+include("ColGen/Types.jl")
+include("TreeSearch/Types.jl")
+
+
 include("Pricing/ColoredLists.jl")
 include("Pricing/PricingInstance.jl")
 include("Pricing/PricingProblem.jl")
@@ -13,6 +15,7 @@ include("Pricing/PruningStrategies.jl")
 
 include("TreeSearch/TreeSearch.jl")
 include("TreeSearch/RFBranching.jl")
+include("TreeSearch/CandidateSelection.jl")
 include("ColGen/ColumnGeneration.jl")
 
 

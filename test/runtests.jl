@@ -12,3 +12,7 @@ using DataStructures
 @testset "RF_tests" begin
     include("RF_tests/alltests.jl")
 end
+
+@testset "candidate_selection_tests" begin
+    include("candidate_tests/alltests.jl")
+end
