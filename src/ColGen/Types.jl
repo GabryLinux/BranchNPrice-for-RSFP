@@ -6,6 +6,7 @@ import JuMP
 struct Column 
     cost::Float64   # The reduced cost of the column (rainbow tree)
     nodes::BitSet   # The set of nodes covered by the rainbow tree
+    edges::Vector{Tuple{Int, Int, Int}}  # The edges in the rainbow tree (node1, node2, color)
 end
 
 # It represents the context of the column generation, i.e., the master problem and the current set of columns

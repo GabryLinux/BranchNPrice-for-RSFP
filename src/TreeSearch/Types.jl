@@ -39,16 +39,18 @@ struct NodeSeparatedTransformation <: AbstractTransformation
     oldColorsV::BitSet
 end
 
+
+# TODO: cambiare instance da pricingInstance a RSFPInstance, e gestire la trasformazione direttamente su RSFPInstance (in modo da non dover fare il wrap in TransformedPricing)
 abstract type AbstractTransformedPricing end
 
 struct TransformedPricing <: AbstractTransformedPricing
-    instance::RSFP.PricingInstance
+    instance::RSFP.RSFPInstance
     transformation::AbstractTransformation
     parent::AbstractTransformedPricing
 end
 
 struct OriginalPricing <: AbstractTransformedPricing
-    instance::RSFP.PricingInstance
+    instance::RSFP.RSFPInstance
 end
 
 
@@ -59,21 +61,22 @@ end
 abstract type PricingConstraint end
 
 # It represents a node in the branch-and-price tree.
-struct TreeNode
-    parent::Union{Nothing, TreeNode}          # Reference to the parent node (nothing for the root)
-    children::Vector{TreeNode}                # List of child nodes (initially empty, will be populated as we expand the tree)
-    instance::RSFP.AbstractTransformedPricing # The problem instance associated with this node (after applying branching decisions)
+struct BranchNode
+    parent::Union{Nothing, BranchNode}              # Reference to the parent node (nothing for the root)
+    parent_bound::Float64                           # The bound of the parent node (used for sorting nodes)
+    instance::RSFP.AbstractTransformedPricing       # The problem instance associated with this node (after applying branching decisions)
 end
 
 
 # This struct can hold any global information needed during the tree search
-struct GlobalState
-    activeTreeNodes::Vector{TreeNode}   # List of nodes in the bnb to be explored
-    primalSolutionIp::Vector{Int}       # The best solution found so far
-    primalCost::Float64                 # The best cost found so far
+mutable struct GlobalState
+    activeTreeNodes::BinaryMinHeap{BranchNode}   # List of nodes in the bnb to be explored
+    optimalObjective::Int       # The best solution found so far
+    optimalSolution::Vector{Vector{Tuple{Int, Int, Int}}}  # The best solution found so far (list of rainbow trees)
     threshold::Float64                  # A threshold for pruning branches (e.g., upper bound on cost)
     instance::RSFPInstance              # The original problem instance (if needed for reference)
 end
 
-
+import Base: isless
+isless(a::BranchNode, b::BranchNode) = a.parent_bound < b.parent_bound
 

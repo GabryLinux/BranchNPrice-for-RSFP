@@ -34,7 +34,7 @@ function initColumnGeneration(::DummyCGInitialization, instance::RSFPInstance)
     for i in 1:instance.n
         nodes = BitSet()           
         push!(nodes, i)     
-        push!(columns, Column(0.0, nodes))
+        push!(columns, Column(0.0, nodes, Vector{Tuple{Int, Int, Int}}()))  # Dummy column with cost 0 and no edges
     end
     
     # Column initialization
@@ -52,10 +52,10 @@ function initColumnGeneration(::DummyCGInitialization, instance::RSFPInstance)
     return colgenContext(model, instance, columns)
 end
 
-function solveMasterProblem(node::RSFP.TreeNode, globalState::RSFP.GlobalState, pricingAlg::AbstractPricingAlgorithm)
+function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState, pricingAlg::AbstractPricingAlgorithm)
     # Problem preprocessing (e.g., update the instance based on the branching decisions taken to reach this node)
 
-    colgen = initColumnGeneration(DummyCGInitialization(), globalState.instance)
+    colgen = initColumnGeneration(DummyCGInitialization(), RSFP.getInstance(node.instance))
 
     while true
         JuMP.optimize!(colgen.model)
@@ -74,14 +74,19 @@ function solveMasterProblem(node::RSFP.TreeNode, globalState::RSFP.GlobalState, 
             if i in newColumn.nodes
                 set_normalized_coefficient(constr, var, 1)
             end
-            #num = length(JuMP.constraint_object(constr).func.terms)
-            #println("Constraint ", i, " has ", num, " terms after adding new column")
         end
         JuMP.set_objective_coefficient(colgen.model, var, 1.0)
-        #print("Objective has ", length(JuMP.objective_function(colgen.model).terms), " terms after adding new column\n")
     end
     
     return colgen
+end
+
+function getMasterSolutionValue(colgenCtx::colgenContext)
+    return JuMP.objective_value(colgenCtx.model)
+end
+
+function getMasterSolution(colgenCtx::colgenContext)
+    return [colgenCtx.columns[i].edges for (i, var) in enumerate(JuMP.all_variables(colgenCtx.model)) if JuMP.value(var) >= 1 - 1e-6]
 end
 
 ##################################################################################################################
@@ -89,7 +94,7 @@ end
 
 ########################################### PRICING PROBLEM SOLVERS ###########################################
 # Implement the logic to solve the pricing problem using the provided state and duals
-function solvePricingProblem(::AbstractPricingAlgorithm, ::RSFPInstance, ::Vector{Float64}, ::TreeNode)
+function solvePricingProblem(::AbstractPricingAlgorithm, ::RSFPInstance, ::Vector{Float64}, ::BranchNode)
     # Implement the logic to solve the pricing problem using the provided state and duals
     # This function should return a new column (rainbow tree) with its reduced cost
     # For now, we return a dummy column with a positive cost to indicate no improvement
@@ -109,6 +114,6 @@ function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, instance::RSFPInst
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]
     
-    return Column(1 -bestState.cost, bestState.visitedNodes)
+    return Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges)
 end
 ####################################################################################################################
