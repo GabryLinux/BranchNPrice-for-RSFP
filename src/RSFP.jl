@@ -12,7 +12,7 @@ include("Pricing/PricingUpperbound.jl")
 include("Pricing/PruningStrategies.jl")
 
 include("TreeSearch/TreeSearch.jl")
-
+include("TreeSearch/RFBranching.jl")
 include("ColGen/ColumnGeneration.jl")
 
 

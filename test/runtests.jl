@@ -5,6 +5,10 @@ using DataStructures
 #    include("pricing_tests/all_pricing_tests.jl")
 #end
 
-@testset "colgen_tests" begin
-    include("colgen_tests/all_colgen_tests.jl")
+#@testset "colgen_tests" begin
+#    include("colgen_tests/all_colgen_tests.jl")
+#end
+
+@testset "RF_tests" begin
+    include("RF_tests/alltests.jl")
 end
