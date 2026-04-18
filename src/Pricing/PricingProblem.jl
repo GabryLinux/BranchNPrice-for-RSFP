@@ -6,7 +6,7 @@ import Base.Threads
 
 # Initializes the solution set with a state for each node as root, 
 # containing only the edges from that node and the cost equal to lambda of the root
-function baseRainbowTrees(instance::PricingInstance, pruningStrategy::RSFP.AbstractPruning)
+function baseRainbowTrees(instance::PricingInstance, pruningStrategy::AbstractPruning)
     solutionSet = PriorityQueue{State, Float64}(Base.Order.Reverse)
 
     for v in 1:instance.n
@@ -26,7 +26,7 @@ function baseRainbowTrees(instance::PricingInstance, pruningStrategy::RSFP.Abstr
             initial_cost
         )
 
-        ub = RSFP.upperbounding_pruning(pruningStrategy, state)
+        ub = upperbounding_pruning(pruningStrategy, state)
 
         Base.push!(solutionSet, state => ub)
     end
@@ -80,7 +80,7 @@ function generateState(instance::PricingInstance, oldState::State, newEdge::Tupl
 end
 
 # From the initial states, we expand by adding edges of different colors until we empty the solution set.
-function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.AbstractPruning)
+function optimalRainbowTree(problem::PricingProblem, pruningStrategy::AbstractPruning)
     #print("\n\nStarting the search...\n")
     while !isempty(problem.solutionSet)
         # Take the state with the highest cost from the priority queue
@@ -102,7 +102,7 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
 
                 # -- TERMINATION CHECK ---
                 if termination_condition(pruningStrategy, newState)
-                    return RSFP.get_primal_bound(pruningStrategy.upperbounding)
+                    return get_primal_bound(pruningStrategy.upperbounding)
                 end
                 ub = upperbounding_pruning(pruningStrategy, newState)
                 !isinf(ub) && Base.push!(problem.solutionSet, newState => ub)
@@ -112,13 +112,13 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::RSFP.Abstr
         state = nothing # Liberiamo memoria, visto che state è già stato rimosso dalla coda e non ci serve più
     end
     
-    return RSFP.get_primal_bound(pruningStrategy.upperbounding)
+    return get_primal_bound(pruningStrategy.upperbounding)
 end
 
 
 
 # It finds the optimal rainbow tree of cardinality t (edges) using the given pruning strategy
-function solvePricingProblem(instance::PricingInstance, t::Int, pruningStrategy::RSFP.AbstractPruning)
+function solvePricingProblem(instance::PricingInstance, t::Int, pruningStrategy::AbstractPruning)
     # Price Normalization
     minLambda = minimum(instance.lambda)
     minLambda = min(minLambda, 0.0) 
@@ -154,7 +154,7 @@ end
 # TODO : implementare una versione più intelligente (?)
 # Solves the pricing problem for all t from 2 to k, using the given pruning strategy. 
 # It parallelizes the computation across multiple threads if available.
-function solvePricingProblem(instance::PricingInstance, pruningStrategy::RSFP.AbstractPruning)
+function solvePricingProblem(instance::PricingInstance, pruningStrategy::AbstractPruning)
     T = instance.k - 1 # The maximum cardinality of a rainbow tree is k-1, since we cannot use more than k colors
     t_values = 2:T
     

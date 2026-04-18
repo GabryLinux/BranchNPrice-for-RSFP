@@ -1,4 +1,4 @@
-using Test, RSFP
+using Test, RSFP, RSFP.Pricing
 using DataStructures
 
 #@testset "Pricing_tests" begin

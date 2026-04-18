@@ -1,6 +1,5 @@
-using RSFP
 using DataStructures
-
+using RSFP.Pricing
 ################################## Pricing Instance #####################################
 struct PricingInstance
     n::Int                                      # Number of vertices
@@ -85,17 +84,17 @@ end
 
 struct ExactEpsilonPruning <: AbstractPruning
     t::Int                              # The cardinality of the tree   
-    instance::RSFP.PricingInstance      # The original instance of the problem, needed to compute the upperbound
+    instance::PricingInstance      # The original instance of the problem, needed to compute the upperbound
     dominance::AbstractDominance        # The dominance relation used to prune the states
     upperbounding::AbstractUpperbound   # The upperbound used to prune the states
     epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
 
-    ExactEpsilonPruning(t::Int,instance::RSFP.PricingInstance, epsilon::Float64) = new(t, instance, RSFP.ExactDominance(), RSFP.initGRNUpperbound(instance, t), epsilon)
+    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), epsilon)
 end
 
 mutable struct TimeoutExtremePruning <: AbstractPruning 
     t::Int                              # The cardinality of the tree   
-    instance::RSFP.PricingInstance      # The original instance of the problem, needed to compute the upperbound
+    instance::PricingInstance      # The original instance of the problem, needed to compute the upperbound
     dominance::AbstractDominance        # The dominance relation used to prune the states
     upperbounding::AbstractUpperbound   # The upperbound used to prune the states
     MAX_SECONDS::Int                    # The MAX SECONDS the algorithm is allowed to run.
@@ -104,11 +103,11 @@ mutable struct TimeoutExtremePruning <: AbstractPruning
     timed_out::Bool                     # A flag to indicate whether the timeout has occurred
     PrimalDualGap::Float64              # After the termination of the algorithm, the gap between the best primal solution found and the best dual solution found, used to evaluate the quality of the solutions found
 
-    TimeoutExtremePruning(t::Int, instance::RSFP.PricingInstance, MAX_SECONDS::Int, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), MAX_SECONDS, epsilon, time(), false, Inf)
+    TimeoutExtremePruning(t::Int, instance::PricingInstance, MAX_SECONDS::Int, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), MAX_SECONDS, epsilon, time(), false, Inf)
 
     # It creates a TimeoutExtremePruning without a specified t. It is intended to be used when 
     # we want to update the t value of the pruning strategy using update_t 
-    TimeoutExtremePruning(instance::RSFP.PricingInstance, MAX_SECONDS::Int, epsilon::Float64) = new(0, instance, ExactDominance(), initGRNUpperbound(instance, 0), MAX_SECONDS, epsilon, time(), false, Inf)
+    TimeoutExtremePruning(instance::PricingInstance, MAX_SECONDS::Int, epsilon::Float64) = new(0, instance, ExactDominance(), initGRNUpperbound(instance, 0), MAX_SECONDS, epsilon, time(), false, Inf)
 end
 
 # Timeout Extreme with Random Primal generation (TERP) Pruning
@@ -117,7 +116,7 @@ mutable struct TERPpruning <: AbstractPruning
     upperbounding::AbstractUpperbound # The upperbound used to prune the states, we keep it here to be able to update the primal bound with the random solutions generated
     probability::Float64 # The probability of generating a random primal solution at each iteration, 
     # used to balance exploration and exploitation
-    TERPpruning(t::Int, instance::RSFP.PricingInstance, time_limit::Int, epsilon::Float64, probability::Float64) = new(TimeoutExtremePruning(t, instance, time_limit, epsilon), initGRNUpperbound(instance, t), probability)
+    TERPpruning(t::Int, instance::PricingInstance, time_limit::Int, epsilon::Float64, probability::Float64) = new(TimeoutExtremePruning(t, instance, time_limit, epsilon), initGRNUpperbound(instance, t), probability)
 end
 
 #############################################################################################

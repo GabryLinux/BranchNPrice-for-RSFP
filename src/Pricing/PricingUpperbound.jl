@@ -2,17 +2,17 @@ using RSFP
 
 ################################ Abstract Upperbound ##################################
 # It returns the upper bound value for the given state and instance
-function compute_upperbound(_::RSFP.AbstractUpperbound, _::State, _::PricingInstance)
+function compute_upperbound(_::AbstractUpperbound, _::State, _::PricingInstance)
     error("ABSTRACT METHOD")
 end
 
 # It updates the primal bound if the given state is a better solution than the current primal bound
-function update_primal_bound(_::RSFP.AbstractUpperbound, _::State)
+function update_primal_bound(_::AbstractUpperbound, _::State)
     error("ABSTRACT METHOD")
 end
 
 # It returns the current primal state
-function get_primal_bound(ub::RSFP.AbstractUpperbound)
+function get_primal_bound(ub::AbstractUpperbound)
     error("ABSTRACT METHOD")
 end
 
@@ -22,7 +22,7 @@ end
 # This upper bound simply takes the best lambda values among the unvisited nodes, without considering reachability.
 ##########################################################################################
 
-function compute_upperbound(gn::RSFP.GreatestNodesUpperbound, state::RSFP.State, instance::RSFP.PricingInstance)
+function compute_upperbound(gn::GreatestNodesUpperbound, state::State, instance::PricingInstance)
     t = gn.t
     visitedNodes = state.visitedNodes
     remaining_nodes= setdiff(1:instance.n, visitedNodes)
@@ -37,13 +37,13 @@ function compute_upperbound(gn::RSFP.GreatestNodesUpperbound, state::RSFP.State,
     return ub
 end
 
-function update_primal_bound(ub::RSFP.GreatestNodesUpperbound, state::RSFP.State)
+function update_primal_bound(ub::GreatestNodesUpperbound, state::State)
     if length(state.edges) == ub.t && state.cost > ub.primalState.cost
         ub.primalState = state
     end
 end
 
-function get_primal_bound(ub::RSFP.GreatestNodesUpperbound)
+function get_primal_bound(ub::GreatestNodesUpperbound)
     return ub.primalState
 end
 
@@ -55,7 +55,7 @@ end
 ##########################################################################################
 
 # BFS that returns a BitSet of nodes reachable from startNode within max_depth steps
-function BFS_BitSet(instance::RSFP.PricingInstance, startNode::Int, max_depth::Int)
+function BFS_BitSet(instance::PricingInstance, startNode::Int, max_depth::Int)
     visited = BitSet()
     queue = [(startNode, 0)]  # (current_node, current_depth)
     
@@ -80,7 +80,7 @@ function BFS_BitSet(instance::RSFP.PricingInstance, startNode::Int, max_depth::I
 end
 
 # Initializes the Greatest Reachable Nodes Upperbound by precomputing the reachable nodes for each node and depth
-function initGRNUpperbound(instance::RSFP.PricingInstance, t::Int)
+function initGRNUpperbound(instance::PricingInstance, t::Int)
     reachableNodes = Vector{Vector{BitSet}}(undef, instance.n)
     
     for i in 1:instance.n
@@ -90,11 +90,11 @@ function initGRNUpperbound(instance::RSFP.PricingInstance, t::Int)
         end
     end
     
-    return RSFP.GreatestReachableNodesUpperbound(reachableNodes, t)
+    return GreatestReachableNodesUpperbound(reachableNodes, t)
 end
 
 # Computes the upper bound by considering only the nodes that are reachable from the current tree within the remaining number of steps, and taking the best lambda values among those.
-function compute_upperbound(ubf::RSFP.GreatestReachableNodesUpperbound, state::RSFP.State, instance::RSFP.PricingInstance)
+function compute_upperbound(ubf::GreatestReachableNodesUpperbound, state::State, instance::PricingInstance)
     n_rem = ubf.t - length(state.visitedNodes) + 1 # remaining nodes to visit (including the current one)
     
     if n_rem <= 0
@@ -123,13 +123,13 @@ function compute_upperbound(ubf::RSFP.GreatestReachableNodesUpperbound, state::R
     return ub
 end
 
-function update_primal_bound(ub::RSFP.GreatestReachableNodesUpperbound, state::RSFP.State)
+function update_primal_bound(ub::GreatestReachableNodesUpperbound, state::State)
     if length(state.edges) == ub.t && state.cost > ub.primalState.cost
         ub.primalState = copy(state)
     end
 end
 
-function get_primal_bound(ub::RSFP.GreatestReachableNodesUpperbound)
+function get_primal_bound(ub::GreatestReachableNodesUpperbound)
     return ub.primalState
 end
 
@@ -139,17 +139,17 @@ end
 ############################### Dummy Upperbound #############################
 # This is a dummy upper bound that always returns +Inf, used when we don't want to use any upper bound.
 #############################################################################
-function compute_upperbound(_::RSFP.DummyUpperbound, _::RSFP.State, _::RSFP.PricingInstance)
+function compute_upperbound(_::DummyUpperbound, _::State, _::PricingInstance)
     return +Inf
 end
 
-function update_primal_bound(dummy::RSFP.DummyUpperbound, state::RSFP.State)
+function update_primal_bound(dummy::DummyUpperbound, state::State)
     if length(state.edges) == dummy.t && state.cost > dummy.primalState.cost
         dummy.primalState = state
     end
 end
 
-function get_primal_bound(dummy::RSFP.DummyUpperbound)
+function get_primal_bound(dummy::DummyUpperbound)
     return dummy.primalState
 end
 ##########################################################################

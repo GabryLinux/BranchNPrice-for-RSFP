@@ -13,6 +13,35 @@
     )
 
     obj, sol =  RSFP.branchAndPrice(instance)
-    print(sol)
-    print(obj)
+    println(sol)
+    println(obj)
+end
+
+@testset "branch_n_price_benchmark" begin
+    return
+    V = 30
+    K = 10
+    
+    # Inizializza correttamente la lista di adiacenza per ogni nodo
+    # E è un vettore di 200 elementi, ognuno dei quali è un vettore di tuple
+    E = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
+    for u in 1:V
+        E[u] = Vector{Tuple{Int, Int, Int}}()
+    end
+    for u in 1:V
+        for v in (u + 1):V
+            # Genera un colore casuale tra 1 e K
+            color = rand(1:K)
+            
+            # Aggiungi l'arco bidirezionale (u, v, color)
+            # Formato: (Sorgente, Destinazione, Colore)
+            push!(E[u], (u, v, color))
+        end
+    end
+
+    instance = RSFP.RSFPInstance(V, K, E)
+
+    obj, sol = RSFP.branchAndPrice(instance)
+    println(sol)
+    println(obj)
 end

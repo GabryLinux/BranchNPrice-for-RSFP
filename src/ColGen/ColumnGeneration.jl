@@ -103,14 +103,14 @@ end
 
 # Pricing solver based on the pruning strategy TimeoutExtremePruning
 function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, instance::RSFPInstance, duals::Vector{Float64}, colgenCtx::RSFP.colgenContext)
-    pricingInstance = RSFP.PricingInstance(
+    pricingInstance = Pricing.PricingInstance(
         instance.n,
         instance.k,
         instance.edges,
         -duals,
     )
 
-    results = RSFP.solvePricingProblem(pricingInstance, RSFP.TimeoutExtremePruning(pricingInstance, tlpa.MAX_SECONDS, tlpa.epsilon))
+    results = Pricing.solvePricingProblem(pricingInstance, Pricing.TimeoutExtremePruning(pricingInstance, tlpa.MAX_SECONDS, tlpa.epsilon))
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]
     
