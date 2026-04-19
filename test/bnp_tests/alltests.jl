@@ -28,7 +28,6 @@ using Logging, LoggingExtras
 end
 
 @testset "branch_n_price_benchmark" begin
-    return
     V = 30
     K = 10
     

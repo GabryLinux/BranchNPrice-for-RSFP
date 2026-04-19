@@ -19,11 +19,11 @@ function transformInstance(tp::AbstractTransformedPricing, trans::NodesTogether)
     oldEdgesV = [(in, out, id) for (in, out, id) in inst.E[v]]
     oldColorsU = copy(inst.vertexColors[u])
     oldColorsV = copy(inst.vertexColors[v])
-    trans = NodeTogetherTransformation(u, v, u, inst.lambda[u], inst.lambda[v], oldEdgesU, oldEdgesV, oldColorsU, oldColorsV)
+    trans = NodeTogetherTransformation(u, v, u, oldEdgesU, oldEdgesV, oldColorsU, oldColorsV)
 
     # Aggiorno i profitti
-    inst.lambda[u] += inst.lambda[v]
-    inst.lambda[v] = 0.0
+    #inst.lambda[u] += inst.lambda[v]
+    #inst.lambda[v] = 0.0
 
     # Aggrego i colori
     union!(inst.vertexColors[u], inst.vertexColors[v])
@@ -78,7 +78,7 @@ function transformInstance(tp::AbstractTransformedPricing, trans::NodesSeparated
 
     
     return TransformedPricing(
-        PricingInstance(inst.n, k, inst.E, inst.lambda, colors),
+        RSFPInstance(inst.n, k, inst.E, colors),
         transformation,
         tp
         )

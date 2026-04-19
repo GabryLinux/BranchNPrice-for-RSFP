@@ -23,8 +23,8 @@ struct NodeTogetherTransformation <: AbstractTransformation
     u::Int
     v::Int
     mergedNode::Int
-    oldLambdaU::Float64
-    oldLambdaV::Float64
+    #oldLambdaU::Float64
+    #oldLambdaV::Float64
     oldEdgesU::Vector{Tuple{Int, Int, Int}}
     oldEdgesV::Vector{Tuple{Int, Int, Int}}
     oldColorsU::BitSet

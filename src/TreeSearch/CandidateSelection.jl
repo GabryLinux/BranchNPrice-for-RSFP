@@ -4,7 +4,7 @@
 """
 Select a couple of points for rf-branching based on the fractional values of the variables in the current solution of the master problem. The idea is to select the pair of points that appear together in the most fractional columns, i.e., the pair of points that are most "entangled" in the current solution.
 """
-function mostFractionalCandidateSelection(activeColumns::Vector{Tuple{BitSet, Float64}}, instance::PricingInstance)
+function mostFractionalCandidateSelection(activeColumns::Vector{Tuple{BitSet, Float64}}, instance::RSFPInstance)
     # Implementazione di esempio: seleziona il punto più frazionario
     # Matrice di co-occorrenza tra coppie di punti che compaiono i colonne attive
     cooccurrenceMatrix = zeros(instance.n, instance.n)
