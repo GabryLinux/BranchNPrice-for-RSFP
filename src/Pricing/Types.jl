@@ -90,6 +90,9 @@ struct ExactEpsilonPruning <: AbstractPruning
     epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
 
     ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), epsilon)
+    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(t, instance, dominance, initGRNUpperbound(instance, t), epsilon)
+    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(0, instance, dominance, initGRNUpperbound(instance, 0), epsilon)
+    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64) = new(0, instance, ExactDominance(), initGRNUpperbound(instance, 0), epsilon)
 end
 
 mutable struct TimeoutExtremePruning <: AbstractPruning 
@@ -118,5 +121,6 @@ mutable struct TERPpruning <: AbstractPruning
     # used to balance exploration and exploitation
     TERPpruning(t::Int, instance::PricingInstance, time_limit::Int, epsilon::Float64, probability::Float64) = new(TimeoutExtremePruning(t, instance, time_limit, epsilon), initGRNUpperbound(instance, t), probability)
 end
+
 
 #############################################################################################

@@ -42,7 +42,7 @@ function branchAndPrice(instance::RSFP.RSFPInstance)
     while !isempty(globalState.activeTreeNodes)
         node = pop!(globalState.activeTreeNodes)
         @info "Exploring node $i"
-        childNodes = solveNode(node, globalState, TimeLimitPricingAlgorithm(1, 1e-6))
+        childNodes = solveNode(node, globalState, HeuristicPricingAlgorithm(1e-3))
         i+=1
         for child in childNodes
             push!(globalState.activeTreeNodes, child)

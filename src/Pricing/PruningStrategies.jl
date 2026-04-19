@@ -117,6 +117,10 @@ function update_t(pruningStrat::TimeoutExtremePruning, new_t::Int)
     return TimeoutExtremePruning(new_t, pruningStrat.instance, pruningStrat.MAX_SECONDS, pruningStrat.epsilon)
 end
 
+function update_t(pruningStrat::ExactEpsilonPruning, new_t::Int)
+    return ExactEpsilonPruning(new_t, pruningStrat.instance, pruningStrat.epsilon, pruningStrat.dominance)
+end
+
 function dominance_pruning!(pruningStrat::TimeoutExtremePruning, newSolution::State, solutionSet::PriorityQueue{State, Float64})
     keys_to_delete = State[]
     
@@ -253,3 +257,7 @@ function termination_condition(pruningStrat::TERPpruning, state::State)
     end
     return termination_condition(pruningStrat.tePruning, state)
 end
+
+
+####################################################################################################
+

@@ -64,7 +64,11 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
 
         # Add additional stopping criterion (e.g. the dual-primal gap with lagrangian relaxation)
         if newColumn.cost >= -0.0001
-            break
+            # Checking if exact pricing can find an improving column before stopping the column generation process
+            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-2), colgen.instance, duals, colgen)
+            if newColumn.cost >= -0.0001
+                break
+            end
         end
 
         push!(colgen.columns, newColumn)
@@ -112,6 +116,38 @@ function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, instance::RSFPInst
     )
 
     results = Pricing.solvePricingProblem(pricingInstance, Pricing.TimeoutExtremePruning(pricingInstance, tlpa.MAX_SECONDS, tlpa.epsilon))
+    sortedResults = sort(results, by = r -> r.cost, rev = true)
+    bestState = sortedResults[1]
+    
+    return Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges)
+end
+
+
+
+function solvePricingProblem(hpa::HeuristicPricingAlgorithm, instance::RSFPInstance, duals::Vector{Float64}, colgenCtx::RSFP.colgenContext)
+    pricingInstance = Pricing.PricingInstance(
+        instance.n,
+        instance.k,
+        instance.E,
+        -duals,
+    )
+
+    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ExactEpsilonPruning(pricingInstance, hpa.epsilon, Pricing.GreedyDominance()))
+    sortedResults = sort(results, by = r -> r.cost, rev = true)
+    bestState = sortedResults[1]
+    
+    return Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges)
+end
+
+function solvePricingProblem(epa::ExactPricingAlgorithm, instance::RSFPInstance, duals::Vector{Float64}, colgenCtx::RSFP.colgenContext)
+    pricingInstance = Pricing.PricingInstance(
+        instance.n,
+        instance.k,
+        instance.E,
+        -duals,
+    )
+
+    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ExactEpsilonPruning(pricingInstance, 1e-6, Pricing.ExactDominance()))
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]
     

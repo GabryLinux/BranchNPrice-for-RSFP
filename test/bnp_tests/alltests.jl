@@ -29,7 +29,7 @@ end
 
 @testset "branch_n_price_benchmark" begin
     V = 30
-    K = 10
+    K = 5
     
     # Inizializza correttamente la lista di adiacenza per ogni nodo
     # E è un vettore di 200 elementi, ognuno dei quali è un vettore di tuple

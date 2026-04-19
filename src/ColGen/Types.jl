@@ -42,4 +42,15 @@ struct TimeLimitPricingAlgorithm <: AbstractPricingAlgorithm
     TimeLimitPricingAlgorithm(MAX_SECONDS::Int, epsilon::Float64) = new(MAX_SECONDS, epsilon)
 end
 
+
+struct HeuristicPricingAlgorithm <: AbstractPricingAlgorithm
+    epsilon::Float64       # The precision value used for pruning
+    HeuristicPricingAlgorithm(epsilon::Float64) = new(epsilon)
+end
+
+struct ExactPricingAlgorithm <: AbstractPricingAlgorithm
+    epsilon::Float64       # The precision value used for pruning
+    ExactPricingAlgorithm(epsilon::Float64) = new(epsilon)
+end
+
 ################################################################################################################

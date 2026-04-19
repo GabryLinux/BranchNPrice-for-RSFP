@@ -45,7 +45,8 @@ abstract type AbstractTransformedPricing end
 
 struct TransformedPricing <: AbstractTransformedPricing
     instance::RSFP.RSFPInstance
-    transformation::AbstractTransformation
+    #transformation::Stack{AbstractTransformation}
+    transfomation::AbstractTransformation
     parent::AbstractTransformedPricing
 end
 
