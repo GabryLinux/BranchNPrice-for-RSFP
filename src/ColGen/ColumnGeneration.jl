@@ -56,18 +56,19 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
     # Problem preprocessing (e.g., update the instance based on the branching decisions taken to reach this node)
 
     colgen = initColumnGeneration(DummyCGInitialization(), RSFP.getInstance(node.instance))
-
+    @info "Starting column generation..."
     while true
         JuMP.optimize!(colgen.model)
         duals = JuMP.shadow_price.(JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false))
         newColumn = solvePricingProblem(pricingAlg, colgen.instance, duals, colgen)
 
         # Add additional stopping criterion (e.g. the dual-primal gap with lagrangian relaxation)
-        if newColumn.cost >= 0
+        if newColumn.cost >= -0.0001
             break
         end
 
         push!(colgen.columns, newColumn)
+        @info "Master Problem Value: $(JuMP.objective_value(colgen.model)).\nNumber of columns: $(length(colgen.columns))."
         var = @variable(colgen.model, lower_bound=0, upper_bound=1)
         constraints = JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false)
         for (i, constr) in enumerate(constraints)
@@ -106,7 +107,7 @@ function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, instance::RSFPInst
     pricingInstance = Pricing.PricingInstance(
         instance.n,
         instance.k,
-        instance.edges,
+        instance.E,
         -duals,
     )
 

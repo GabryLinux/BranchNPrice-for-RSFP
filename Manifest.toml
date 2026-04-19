@@ -2,7 +2,7 @@
 
 julia_version = "1.12.5"
 manifest_format = "2.0"
-project_hash = "23fe33687da2784c4292052430951a58794f07a6"
+project_hash = "1c1c228d97505a0af0d6feb6467dfaf417712bce"
 
 [[deps.Accessors]]
 deps = ["CompositionsBase", "ConstructionBase", "Dates", "InverseFunctions", "MacroTools"]
@@ -440,6 +440,12 @@ version = "0.3.29"
 uuid = "56ddb016-857b-54e1-b83d-db4d58db5568"
 version = "1.11.0"
 
+[[deps.LoggingExtras]]
+deps = ["Dates", "Logging"]
+git-tree-sha1 = "f00544d95982ea270145636c181ceda21c4e2575"
+uuid = "e6f89c97-d47a-5376-807f-9c37f3926c36"
+version = "1.2.0"
+
 [[deps.LoweredCodeUtils]]
 deps = ["CodeTracking", "Compiler", "JuliaInterpreter"]
 git-tree-sha1 = "5d4278f755440f70648d80cc6225f51e78e94094"
@@ -602,7 +608,7 @@ uuid = "3fa0cd96-eef1-5676-8a61-b3b8758bbffb"
 version = "1.11.0"
 
 [[deps.RSFP]]
-deps = ["BenchmarkTools", "DataStructures", "Distributions", "GLPK", "JSON", "JuMP", "Revise", "Test", "ThreadsX"]
+deps = ["BenchmarkTools", "DataStructures", "Distributions", "GLPK", "HiGHS", "JSON", "JuMP", "LoggingExtras", "Revise", "Test", "ThreadsX"]
 path = "."
 uuid = "556ad3b5-947d-4d71-ba41-e9db735d3aaa"
 version = "0.1.0"

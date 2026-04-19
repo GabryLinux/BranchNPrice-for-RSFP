@@ -15,10 +15,12 @@ export RSFPInstance, colgenContext, DummyCGInitialization, TimeLimitPricingAlgor
 module Pricing
     # Questo permette a Pricing di vedere i tipi definiti sopra in RSFP
     using ..RSFP 
+    using Logging
+    # Disattiva tutti i log da Info in giù per questo modulo
+    disable_logging(Logging.Info)
 
     include("Pricing/Types.jl")
     include("Pricing/ColoredLists.jl")
-    # include("Pricing/ColoredLists.jl") # Rimosso il duplicato
     include("Pricing/PricingInstance.jl")
     include("Pricing/PricingProblem.jl")
     include("Pricing/PricingDominance.jl")

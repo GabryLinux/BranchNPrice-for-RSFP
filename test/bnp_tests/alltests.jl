@@ -1,5 +1,5 @@
 
-
+using Logging, LoggingExtras
 
 @testset "branch_n_price_easy_test" begin
     instance = RSFP.RSFPInstance(
@@ -12,6 +12,16 @@
             4 => [(4, 2, 1), (4, 1, 4)]),
     )
 
+    filtro_logger = EarlyFilteredLogger(global_logger()) do log
+        # Se il modulo di provenienza è RSFP.Pricing, scarta il log (return false)
+        if log._module == RSFP.Pricing
+            return false
+        end
+        return true
+    end
+
+    # Imposta il filtro come logger globale
+    global_logger(filtro_logger)
     obj, sol =  RSFP.branchAndPrice(instance)
     println(sol)
     println(obj)

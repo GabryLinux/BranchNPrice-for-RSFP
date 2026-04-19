@@ -4,6 +4,7 @@ using ThreadsX
 import Base.Threads
 
 
+
 # Initializes the solution set with a state for each node as root, 
 # containing only the edges from that node and the cost equal to lambda of the root
 function baseRainbowTrees(instance::PricingInstance, pruningStrategy::AbstractPruning)
