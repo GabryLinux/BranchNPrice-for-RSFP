@@ -37,9 +37,9 @@ abstract type AbstractPricingAlgorithm end
 
 # It is the Pricing Algorithm with TimeoutExtremePruning as pruning strategy.
 struct TimeLimitPricingAlgorithm <: AbstractPricingAlgorithm
-    MAX_SECONDS::Int       # The maximum number of seconds the algorithm is allowed to run
+    MAX_SECONDS::Float64       # The maximum number of seconds the algorithm is allowed to run
     epsilon::Float64       # The precision value used for pruning
-    TimeLimitPricingAlgorithm(MAX_SECONDS::Int, epsilon::Float64) = new(MAX_SECONDS, epsilon)
+    TimeLimitPricingAlgorithm(MAX_SECONDS::Float64, epsilon::Float64) = new(MAX_SECONDS, epsilon)
 end
 
 
