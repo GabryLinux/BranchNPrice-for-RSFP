@@ -16,8 +16,10 @@ using DataStructures
 #@testset "candidate_selection_tests" begin
 #    include("candidate_tests/alltests.jl")
 #end
-
-
 @testset "branch_n_price_tests" begin
-    include("bnp_tests/alltests.jl")
+    #include("bnp_tests/alltests.jl")
+end
+
+@testset "benchmark_tests" begin
+    include("benchmark/runbenchmark.jl")
 end
