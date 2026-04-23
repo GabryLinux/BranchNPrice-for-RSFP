@@ -60,25 +60,25 @@ function transformInstance(tp::AbstractTransformedPricing, trans::NodesSeparated
     colors = inst.vertexColors
     u, v = trans.node1, trans.node2
     transformation = NodeSeparatedTransformation(u, v, copy(colors[u]), copy(colors[v]))
-    c_new = tp.instance.k + 1  # Nuovo colore unico per u e v
+    c_new = tp.instance.vertexK + 1  # Nuovo colore unico per u e v
     k = inst.k
 
     # Per impedire che u e v stiano nella stessa componente eterocromatica,
     # assegniamo a entrambi un colore identico e unico. 
     # Poiché la componente DEVE avere colori distinti, non potrà mai includere entrambi.
     
-    push!(colors[u], c_new)
-    push!(colors[v], c_new)
+    push!(colors[u], k + c_new)
+    push!(colors[v], k + c_new)
     
     # Aggiorniamo il conteggio totale dei colori se necessario
-    if c_new > inst.k
-        k = c_new
-    end
+    #if c_new > inst.k
+    #    k = c_new
+    #end
 
 
     
     return TransformedPricing(
-        RSFPInstance(inst.n, k, inst.E, colors),
+        RSFPInstance(inst.n, k, c_new, inst.E, colors),
         transformation,
         tp
         )

@@ -4,6 +4,7 @@ import RSFP, GLPK, HiGHS
 
 
 ############################ JuMP SOLVER INITIALIZATION ############################
+
 function modelInitialization()
     model = JuMP.Model(HiGHS.Optimizer)
     set_optimizer(
@@ -65,8 +66,15 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
         # Add additional stopping criterion (e.g. the dual-primal gap with lagrangian relaxation)
         if newColumn.cost >= -0.0001
             # Checking if exact pricing can find an improving column before stopping the column generation process
-            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-2), colgen.instance, duals, colgen)
+            newColumn, primalDualGap = solvePricingProblem(TimeLimitPricingAlgorithm(10.0, 1e-6), colgen.instance, duals, colgen)
+            @info "Try to find an improving column.\nPricing Primal-Dual Gap: $primalDualGap"
+            if primalDualGap < 0.05 && newColumn.cost >= -0.0001
+                
+                break
+            end
             if newColumn.cost >= -0.0001
+                #@info "Heuristics Failing. Trying with exact pricing algorithm...\nActual Duals: $duals"
+                newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-2), colgen.instance, duals, colgen)
                 break
             end
         end
@@ -113,13 +121,14 @@ function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, instance::RSFPInst
         instance.k,
         instance.E,
         -duals,
-    )
-
-    results = Pricing.solvePricingProblem(pricingInstance, Pricing.TimeoutExtremePruning(pricingInstance, tlpa.MAX_SECONDS, tlpa.epsilon))
+    )   
+    pr = Pricing.TimeoutExtremePruning(pricingInstance, tlpa.MAX_SECONDS, tlpa.epsilon)
+    results = Pricing.solvePricingProblem(pricingInstance, pr)
     sortedResults = sort(results, by = r -> r.cost, rev = true)
+    sortedResults = filter(r -> !isinf(r.cost), sortedResults)  # Filter out infeasible solutions
     bestState = sortedResults[1]
     
-    return Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges)
+    return (Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges), pr.PrimalDualGap)
 end
 
 
