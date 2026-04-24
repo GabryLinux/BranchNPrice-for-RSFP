@@ -1,5 +1,5 @@
 import RSFP
-
+import Base: hash, ==
 abstract type AbstractPricingConstraint end
 
 struct NodesTogether <: AbstractPricingConstraint 
@@ -48,6 +48,13 @@ struct TransformedPricing <: AbstractTransformedPricing
     #transformation::Stack{AbstractTransformation}
     transfomation::AbstractTransformation
     parent::AbstractTransformedPricing
+    hash_cache::UInt # <--- Calcolato alla creazione
+
+    # Costruttore interno per calcolare l'hash una volta sola
+    function TransformedPricing(inst, trans, parent)
+        h = hash(trans, hash(parent))
+        return new(inst, trans, parent, h)
+    end
 end
 
 struct OriginalPricing <: AbstractTransformedPricing
@@ -71,7 +78,7 @@ end
 
 # This struct can hold any global information needed during the tree search
 mutable struct GlobalState
-    activeTreeNodes::BinaryMinHeap{BranchNode}   # List of nodes in the bnb to be explored
+    activeTreeNodes::OrderedSet{BranchNode}   # List of nodes in the bnb to be explored
     optimalObjective::Int       # The best solution found so far
     optimalSolution::Vector{Vector{Tuple{Int, Int, Int}}}  # The best solution found so far (list of rainbow trees)
     threshold::Float64                  # A threshold for pruning branches (e.g., upper bound on cost)
@@ -79,5 +86,8 @@ mutable struct GlobalState
 end
 
 import Base: isless
-isless(a::BranchNode, b::BranchNode) = a.parent_bound < b.parent_bound
+#isless(a::BranchNode, b::BranchNode) = a.parent_bound < b.parent_bound
 
+
+
+####################################################################################################

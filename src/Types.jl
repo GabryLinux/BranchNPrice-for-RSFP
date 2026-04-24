@@ -1,5 +1,5 @@
 using RSFP
-
+using OrderedCollections
 
 struct RSFPInstance
     n::Int                              # Number of nodes

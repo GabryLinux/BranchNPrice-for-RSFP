@@ -57,7 +57,7 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
     # Problem preprocessing (e.g., update the instance based on the branching decisions taken to reach this node)
 
     colgen = initColumnGeneration(DummyCGInitialization(), RSFP.getInstance(node.instance))
-    @info "Starting column generation..."
+    #@info "Starting column generation..."
     while true
         JuMP.optimize!(colgen.model)
         duals = JuMP.shadow_price.(JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false))
@@ -65,22 +65,14 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
 
         # Add additional stopping criterion (e.g. the dual-primal gap with lagrangian relaxation)
         if newColumn.cost >= -0.0001
-            # Checking if exact pricing can find an improving column before stopping the column generation process
-            newColumn, primalDualGap = solvePricingProblem(TimeLimitPricingAlgorithm(10.0, 1e-6), colgen.instance, duals, colgen)
-            @info "Try to find an improving column.\nPricing Primal-Dual Gap: $primalDualGap"
-            if primalDualGap < 0.05 && newColumn.cost >= -0.0001
-                
-                break
-            end
+            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-3), colgen.instance, duals, colgen)
             if newColumn.cost >= -0.0001
-                #@info "Heuristics Failing. Trying with exact pricing algorithm...\nActual Duals: $duals"
-                newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-2), colgen.instance, duals, colgen)
                 break
             end
         end
 
         push!(colgen.columns, newColumn)
-        @info "Master Problem Value: $(JuMP.objective_value(colgen.model)).\nNumber of columns: $(length(colgen.columns))."
+        #@info "Master Problem Value: $(JuMP.objective_value(colgen.model)).\nNumber of columns: $(length(colgen.columns))."
         var = @variable(colgen.model, lower_bound=0, upper_bound=1)
         constraints = JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false)
         for (i, constr) in enumerate(constraints)
@@ -119,9 +111,11 @@ function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, instance::RSFPInst
     pricingInstance = Pricing.PricingInstance(
         instance.n,
         instance.k,
+        instance.vertexK,
         instance.E,
         -duals,
-    )   
+        instance.vertexColors,
+    )
     pr = Pricing.TimeoutExtremePruning(pricingInstance, tlpa.MAX_SECONDS, tlpa.epsilon)
     results = Pricing.solvePricingProblem(pricingInstance, pr)
     sortedResults = sort(results, by = r -> r.cost, rev = true)
@@ -137,10 +131,11 @@ function solvePricingProblem(hpa::HeuristicPricingAlgorithm, instance::RSFPInsta
     pricingInstance = Pricing.PricingInstance(
         instance.n,
         instance.k,
+        instance.vertexK,
         instance.E,
         -duals,
+        instance.vertexColors
     )
-
     results = Pricing.solvePricingProblem(pricingInstance, Pricing.ExactEpsilonPruning(pricingInstance, hpa.epsilon, Pricing.GreedyDominance()))
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]

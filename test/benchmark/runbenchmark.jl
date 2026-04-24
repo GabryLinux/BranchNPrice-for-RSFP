@@ -64,7 +64,10 @@ function runRSFPTests()
     for instance in instances
         println("Running instance with V=$(instance.n) and K=$(instance.k)")
         
-        elapsed = @elapsed RSFP.branchAndPrice(instance)
+        #elapsed = @elapsed RSFP.branchAndPrice(instance)
+        (obj, solution), elapsed = @timed RSFP.branchAndPrice(instance)
+        println("Optimal objective: $obj")
+        println("Optimal solution: $solution")
         println("Time taken: $(elapsed) seconds")
         println("\n")
     end

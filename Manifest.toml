@@ -2,7 +2,7 @@
 
 julia_version = "1.12.5"
 manifest_format = "2.0"
-project_hash = "1c1c228d97505a0af0d6feb6467dfaf417712bce"
+project_hash = "7715aba6962d41f150cde6e77e7bb5d756663b84"
 
 [[deps.Accessors]]
 deps = ["CompositionsBase", "ConstructionBase", "Dates", "InverseFunctions", "MacroTools"]
@@ -608,7 +608,7 @@ uuid = "3fa0cd96-eef1-5676-8a61-b3b8758bbffb"
 version = "1.11.0"
 
 [[deps.RSFP]]
-deps = ["BenchmarkTools", "DataStructures", "Distributions", "GLPK", "HiGHS", "JSON", "JuMP", "LoggingExtras", "Revise", "Test", "ThreadsX"]
+deps = ["BenchmarkTools", "DataStructures", "Distributions", "GLPK", "HiGHS", "JSON", "JuMP", "Logging", "LoggingExtras", "Revise", "Test", "ThreadsX"]
 path = "."
 uuid = "556ad3b5-947d-4d71-ba41-e9db735d3aaa"
 version = "0.1.0"

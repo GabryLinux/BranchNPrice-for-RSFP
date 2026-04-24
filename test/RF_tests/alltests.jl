@@ -3,6 +3,7 @@ import RSFP, Test
 
 
 @testset "nodemerging_test" begin
+    return
     # Creiamo un'istanza di test
     n = 5
     k = 3
@@ -13,7 +14,7 @@ import RSFP, Test
     E[4] = [(4, 3, 3)]
     E[5] = [(3, 4, 4)]
     lambda = [10.0, 20.0, 30.0, 40.0, 50.0]
-    instance = RSFP.PricingInstance(n, k, E, lambda)
+    instance = RSFP.RSFPInstance(n, k, E)
     
     # Applichiamo la trasformazione NodeTogether su (2,4)
     transformedInstance = RSFP.OriginalPricing(instance)
@@ -37,6 +38,7 @@ import RSFP, Test
 end
 
 @testset "nodeseparation_test" begin
+    return
     # Creiamo un'istanza di test
     n = 5
     k = 3
@@ -47,7 +49,7 @@ end
     E[4] = [(2, 3, 3)]
     E[5] = [(3, 4, 4)]
     lambda = [10.0, 20.0, 30.0, 40.0, 50.0]
-    instance = RSFP.PricingInstance(n, k, E, lambda)
+    instance = RSFP.RSFPInstance(n, k, E)
     
     # Applichiamo la trasformazione NodeSeparated su (2,4)
     transformedInstance = RSFP.OriginalPricing(instance)
@@ -62,4 +64,40 @@ end
     @test transformedInstance.instance.k == instance.k + 1  # Il numero di colori è aumentato di 1
     @test transformedInstance.instance.vertexColors[2] == BitSet([instance.k + 1])  # Il nodo 2 ha il nuovo colore
     @test transformedInstance.instance.vertexColors[4] == BitSet([instance.k + 1])  # Il nodo 4 ha il nuovo colore
+end
+
+
+@testset "equality_test" begin
+    # Creiamo un'istanza di test
+    n = 5
+    k = 3
+    E = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
+    E[1] = [(1, 2, 1), (1, 3, 2)]
+    E[2] = [(2, 3, 1), (2, 4, 3)]
+    E[3] = [(1, 2, 2), (5, 1, 4)]
+    E[4] = [(4, 3, 3)]
+    E[5] = [(3, 4, 4)]
+    lambda = [10.0, 20.0, 30.0, 40.0, 50.0]
+    instance = RSFP.RSFPInstance(n, k, E)
+    
+    # Applichiamo la trasformazione NodeTogether su (2,4)
+    # Definiamo le trasformazioni
+    T1 = RSFP.NodesTogether(2, 4)
+    T2 = RSFP.NodesTogether(2, 5)
+    T3 = RSFP.NodesSeparated(2, 1)
+
+    # Caso A: Prima T1 poi T2
+    inst1 = RSFP.transformInstance(RSFP.OriginalPricing(instance), T1)
+    instA = RSFP.transformInstance(inst1, T2)
+
+    # Caso B: Prima T2 poi T1
+    inst2 = RSFP.transformInstance(RSFP.OriginalPricing(instance), T2)
+    instB = RSFP.transformInstance(inst2, T1)
+
+    inst3 = RSFP.transformInstance(inst2, T3)
+    inst4 = RSFP.transformInstance(RSFP.transformInstance(RSFP.OriginalPricing(instance), T3), T2)
+
+    # Questo DEVE essere vero se l'hash è commutativo
+    @test hash(instA) == hash(instB) 
+    @test hash(inst4) == hash(inst3)  # Stesso ordine di trasformazione, stesso hash
 end

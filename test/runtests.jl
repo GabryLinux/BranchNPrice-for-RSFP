@@ -9,9 +9,9 @@ using DataStructures
 #    include("colgen_tests/all_colgen_tests.jl")
 #end
 
-#@testset "RF_tests" begin
-#    include("RF_tests/alltests.jl")
-#end
+@testset "RF_tests" begin
+    #include("RF_tests/alltests.jl")
+end
 
 #@testset "candidate_selection_tests" begin
 #    include("candidate_tests/alltests.jl")

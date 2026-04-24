@@ -76,6 +76,10 @@ function pushColorList!(cl::ColoredList, coloredLists::Vector{Set{Tuple{Int, Int
     end
 end
 
+function areColorUsed(cl::ColoredList, color::BitSet)
+    return intersect(color, cl._usedColors) != BitSet()
+end
+
 # Empties the list of edges for the specific color
 # Marks the color as used, so that future pushes with that color will be ignored
 function dropColor!(cl::ColoredList, color::Int)

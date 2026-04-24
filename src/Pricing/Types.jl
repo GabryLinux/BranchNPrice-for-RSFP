@@ -4,13 +4,14 @@ using RSFP.Pricing
 struct PricingInstance
     n::Int                                      # Number of vertices
     k::Int                                      # Number of colors
+    vertexK::Int                                # The color of each vertex (for quick access, not strictly necessary)
     E::Dict{Int, Vector{Tuple{Int, Int, Int}}}  # Adjacency list of edges v => u, color
     lambda::Vector{Float64}                     # Lambda values for each vertex
     vertexColors::Vector{BitSet}                # The colors of each vertex
 
-    PricingInstance(n::Int, k::Int, E::Dict{Int, Vector{Tuple{Int, Int, Int}}}, lambda::Vector{Float64}, vertexColors::Vector{BitSet}) = new(n, k, E, lambda, vertexColors)
-    PricingInstance(n::Int, k::Int, E::Dict{Int, Vector{Tuple{Int, Int, Int}}}, lambda::Vector{Float64}) = new(n, k, E, lambda, [BitSet() for _ in 1:n])
-    PricingInstance(n::Int, k::Int, E::Dict{Int, Vector}, lambda::Vector{Float64}) = new(n, k, Dict{Int, Vector{Tuple{Int, Int, Int}}}(v => Vector{Tuple{Int, Int, Int}}(E[v]) for v in 1:n), lambda, [BitSet() for _ in 1:n])
+    PricingInstance(n::Int, k::Int, vertexK::Int, E::Dict{Int, Vector{Tuple{Int, Int, Int}}}, lambda::Vector{Float64}, vertexColors::Vector{BitSet}) = new(n, k, vertexK, E, lambda, vertexColors)
+    PricingInstance(n::Int, k::Int, E::Dict{Int, Vector{Tuple{Int, Int, Int}}}, lambda::Vector{Float64}) = new(n, k, 0, E, lambda, [BitSet() for _ in 1:n])
+    PricingInstance(n::Int, k::Int, E::Dict{Int, Vector}, lambda::Vector{Float64}) = new(n, k, 0, Dict{Int, Vector{Tuple{Int, Int, Int}}}(v => Vector{Tuple{Int, Int, Int}}(E[v]) for v in 1:n), lambda, [BitSet() for _ in 1:n])
 end
 
 mutable struct ColoredList

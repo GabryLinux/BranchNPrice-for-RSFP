@@ -15,7 +15,7 @@ function solveNode(node::BranchNode, globalState::GlobalState, pricingAlg::Abstr
         # Update the global state with the new primal solution if it's better than the current best
         globalState.optimalObjective = RSFP.getMasterSolutionValue(colgenContext)
         globalState.optimalSolution = RSFP.getMasterSolution(colgenContext)
-        globalState.activeTreeNodes = BinaryMinHeap{BranchNode}()  # Clear the active tree nodes
+        globalState.activeTreeNodes = OrderedSet{BranchNode}()  # Clear the active tree nodes
         return []
     end
 
@@ -26,15 +26,16 @@ function solveNode(node::BranchNode, globalState::GlobalState, pricingAlg::Abstr
     for (u, v) in sortedPairs
         leftBranchInstance = RSFP.transformInstance(node.instance, NodesTogether(u,v))
         rightBranchInstance = RSFP.transformInstance(node.instance, NodesSeparated(u,v))
-        push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), leftBranchInstance))
         push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), rightBranchInstance))
+        push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), leftBranchInstance))
+        
     end
     return childNodes
 end
 
 
 function branchAndPrice(instance::RSFP.RSFPInstance)
-    globalState = RSFP.GlobalState(BinaryMinHeap{RSFP.BranchNode}(), instance.n, Vector{Vector{Tuple{Int, Int, Int}}}(), Inf, instance)
+    globalState = RSFP.GlobalState(OrderedSet{RSFP.BranchNode}(), instance.n, Vector{Vector{Tuple{Int, Int, Int}}}(), Inf, instance)
     root = RSFP.BranchNode(nothing, Inf, RSFP.OriginalPricing(instance))
     push!(globalState.activeTreeNodes, root)
     i = 0
@@ -42,6 +43,7 @@ function branchAndPrice(instance::RSFP.RSFPInstance)
     while !isempty(globalState.activeTreeNodes)
         node = pop!(globalState.activeTreeNodes)
         @info "Exploring node $i"
+        @info "nodes in tree: $(length(globalState.activeTreeNodes))"
         childNodes = solveNode(node, globalState, HeuristicPricingAlgorithm(1e-3))
         i+=1
         for child in childNodes
