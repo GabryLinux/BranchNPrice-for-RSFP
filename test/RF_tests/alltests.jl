@@ -66,6 +66,39 @@ end
     @test transformedInstance.instance.vertexColors[4] == BitSet([instance.k + 1])  # Il nodo 4 ha il nuovo colore
 end
 
+@testset "detransform_columns" begin
+    n = 5
+    k = 3
+    E = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
+    E[1] = [(1, 2, 1), (1, 3, 2)]
+    E[2] = [(2, 3, 1), (2, 4, 3)]
+    E[3] = [(3, 4, 2), (3, 1, 4)]
+    E[4] = [(2, 3, 3)]
+    E[5] = [(5, 4, 4)]
+    lambda = [10.0, 20.0, 30.0, 40.0, 50.0]
+    instance = RSFP.RSFPInstance(n, k, E)
+    
+    @testset "nodetogether_columns" begin
+        # Applichiamo la trasformazione NodeSeparated su (2,4)
+        transformedInstance = RSFP.OriginalPricing(instance)
+        transformedInstance = RSFP.transformInstance(transformedInstance, RSFP.NodesTogether(2, 3))
+        col = RSFP.Column(10.0, BitSet([2, 4]), [(2, 4, 2)])
+        detransformedCol = RSFP.detransformColumn(col, transformedInstance)
+        @test detransformedCol.nodes == BitSet([2, 3, 4])  # I nodi coperti rimangono gli stessi
+        @test detransformedCol.edges == [(3, 4, 2), (2, 3, 1)]  # Gli archi vengono aggiornati correttamente
+    end
+
+    @testset "nodeseparated_columns" begin
+        # Applichiamo la trasformazione NodeSeparated su (2,4)
+        transformedInstance = RSFP.OriginalPricing(instance)
+        transformedInstance = RSFP.transformInstance(transformedInstance, RSFP.NodesSeparated(2, 5))
+        col = RSFP.Column(10.0, BitSet([2, 4]), [(2, 4, 2)])
+        detransformedCol = RSFP.detransformColumn(col, transformedInstance)
+        @test detransformedCol.nodes == BitSet([2, 4])  # I nodi coperti rimangono gli stessi
+        @test detransformedCol.edges == [(2, 4, 2)]  # Gli archi vengono aggiornati correttamente
+    end
+end
+
 
 @testset "equality_test" begin
     # Creiamo un'istanza di test
