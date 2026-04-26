@@ -19,7 +19,14 @@ function transformInstance(tp::AbstractTransformedPricing, trans::NodesTogether)
     oldEdgesV = [(in, out, id) for (in, out, id) in inst.E[v]]
     oldColorsU = copy(inst.vertexColors[u])
     oldColorsV = copy(inst.vertexColors[v])
-    trans = NodeTogetherTransformation(u, v, u, oldEdgesU, oldEdgesV, oldColorsU, oldColorsV)
+    color = 0
+    for (in, out, c) in oldEdgesU
+        if out == v && in == u || out == u && in == v
+            color = c
+            break
+        end
+    end
+    trans = NodeTogetherTransformation(u, v, color, oldEdgesU, oldEdgesV, oldColorsU, oldColorsV)
 
     # Aggiorno i profitti
     #inst.lambda[u] += inst.lambda[v]
@@ -142,6 +149,64 @@ function mapSolutionToOriginal(nodesInSolution::Vector{Int}, trans::NodeTogether
         push!(nodesInSolution, trans.v)
     end
     return nodesInSolution
+end
+
+function detransformColumn(col::Column, tp::NodeTogetherTransformation)
+    # 1. Ripristiniamo i nodi: u c'è già, aggiungiamo v
+    new_nodes = copy(col.nodes)
+    push!(new_nodes, tp.v)
+    new_edges = Tuple{Int, Int, Int}[]
+    sizehint!(new_edges, length(col.edges) + 1)
+    println("edgeColor: ", tp.edgeColor)
+    # 2. Analisi degli archi
+    for (n1, n2, color) in col.edges
+        if n1 == tp.u || n2 == tp.u
+            # Troviamo il nodo all'altro capo dell'arco
+            neighbor = (n1 == tp.u) ? n2 : n1
+            
+            # Verifichiamo se v aveva un arco verso questo 'neighbor' con questo 'color'
+            # Cerchiamo (v, neighbor, color) o (neighbor, v, color)
+            is_from_v = any(e -> 
+                            ((e[1] == tp.v && e[2] == neighbor) || (e[2] == tp.v && e[1] == neighbor)), 
+                            tp.oldEdgesV)
+            
+            if is_from_v
+                # L'arco apparteneva a v, lo riassegniamo a v
+                push!(new_edges, (tp.v, neighbor, color))
+            else
+                # Altrimenti lo lasciamo su u
+                push!(new_edges, (n1, n2, color))
+            end
+        else
+            # L'arco non tocca u, lo teniamo così com'è
+            push!(new_edges, (n1, n2, color))
+        end
+    end
+
+    # 3. Il "Ponte" tra u e v
+    # Per ripristinare l'albero, dobbiamo aggiungere l'arco originale tra u e v
+    # Lo cerchiamo tra gli archi di u che puntavano a v (o viceversa)
+    idx_uv = findfirst(e -> (e[1] == tp.u && e[2] == tp.v) || 
+                            (e[2] == tp.u && e[1] == tp.v), tp.oldEdgesU)
+    
+    if idx_uv !== nothing
+        push!(new_edges, tp.oldEdgesU[idx_uv])
+    end
+
+    return Column(0.0, new_nodes, new_edges)
+end
+
+function detransformColumn(col::Column, tp::NodeSeparatedTransformation)
+    return col  # La detrasformazione di una separazione non cambia la colonna, perché i nodi erano già distinti
+end
+
+function detransformColumn(col::Column, tp::TransformedPricing)
+    transformedCol = detransformColumn(col, tp.transfomation)
+    return detransformColumn(transformedCol, tp.parent)
+end
+
+function detransformColumn(col::Column, tp::OriginalPricing)
+    return col  # La colonna originale non ha trasformazioni da detrasformare
 end
 
 ############################################# HASHING TRANSFORMED PRICING ###########################################

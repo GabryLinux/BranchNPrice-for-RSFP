@@ -22,7 +22,7 @@ abstract type AbstractTransformation end
 struct NodeTogetherTransformation <: AbstractTransformation
     u::Int
     v::Int
-    mergedNode::Int
+    edgeColor::Int
     #oldLambdaU::Float64
     #oldLambdaV::Float64
     oldEdgesU::Vector{Tuple{Int, Int, Int}}
@@ -43,6 +43,7 @@ end
 # TODO: cambiare instance da pricingInstance a RSFPInstance, e gestire la trasformazione direttamente su RSFPInstance (in modo da non dover fare il wrap in TransformedPricing)
 abstract type AbstractTransformedPricing end
 
+# TODO: cambiare transfomation in transfo-R-mation
 struct TransformedPricing <: AbstractTransformedPricing
     instance::RSFP.RSFPInstance
     #transformation::Stack{AbstractTransformation}
