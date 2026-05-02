@@ -64,11 +64,20 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
 
     colgen = initColumnGeneration(DummyCGInitialization(), RSFP.getInstance(node.instance))
     #@info "Starting column generation..."
+
+    # Adding columns from pool
+    colsFromPool = RSFP.getColumnsFromPool(globalState.colPool, node.instance)
+    for col in colsFromPool
+        addColumnToModel!(colgen, col)
+        push!(colgen.columns, col)
+    end
+    println("Column Saved:", length(colsFromPool))
+
     while true
         JuMP.optimize!(colgen.model)
         obj_val = JuMP.objective_value(colgen.model)
         duals = JuMP.shadow_price.(JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false))
-        duals = RSFP.stabilizedLambda(colgen.stabilization, duals)
+        #duals = RSFP.stabilizedLambda(colgen.stabilization, duals)
 
         newColumn = solvePricingProblem(pricingAlg, colgen.instance, duals, colgen)
         lb = obj_val + min(newColumn.cost, 0)  # lower bound lagrangiano (scrivere l'equazione corretta)
@@ -80,15 +89,26 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
         RSFP.updateStabilityCenter!(colgen.stabilization, lb, duals)
 
         if newColumn.cost >= -1e-6
-            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-6), colgen.instance, duals, colgen)
+            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-2), colgen.instance, duals, colgen)
             if newColumn.cost >= -1e-6
-                @info "Total column generated: $(length(colgen.columns))."
+                @info "Columns : $(length(colgen.columns))"
+                
                 break
             end
         end
+        #detrasformo la colonna 
+        detransformedColumn = RSFP.detransformColumn(newColumn, node.instance)
 
-        push!(colgen.columns, newColumn)
+        push!(colgen.columns, detransformedColumn)
         #@info "Master Problem Value: $(JuMP.objective_value(colgen.model)).\nNumber of columns: $(length(colgen.columns))."
+        addColumnToModel!(colgen, detransformedColumn)
+        addColumn!(globalState.colPool, RSFP.OriginalPricing(globalState.instance), detransformedColumn)
+    end
+    
+    return colgen
+end
+
+function addColumnToModel!(colgen::colgenContext, newColumn::Column)
         var = @variable(colgen.model, lower_bound=0, upper_bound=1)
         push!(colgen.vars, var)
         constraints = JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false)
@@ -98,9 +118,6 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
             end
         end
         JuMP.set_objective_coefficient(colgen.model, var, 1.0)
-    end
-    
-    return colgen
 end
 
 function getMasterSolutionValue(colgenCtx::colgenContext)
@@ -108,12 +125,14 @@ function getMasterSolutionValue(colgenCtx::colgenContext)
 end
 
 function getMasterSolution(colgenCtx::colgenContext, tp::TransformedPricing)
+
     col_indices = [i for i in 1:length(colgenCtx.vars) if JuMP.value(colgenCtx.vars[i]) >= 1 - 1e-6]
     active_cols = colgenCtx.columns[col_indices]
     #println([col.nodes for col in active_cols])
     #println([col.edges for col in active_cols])
     # Restituisce le colonne completamente detrasformate
-    verteces = [RSFP.detransformColumn(c, tp).nodes for c in active_cols]
+    #verteces = [RSFP.detransformColumn(c, tp).nodes for c in active_cols]
+    verteces = [c.nodes for c in active_cols]
     return verteces
     #findOriginalEdges
 end
@@ -187,7 +206,7 @@ function solvePricingProblem(epa::ExactPricingAlgorithm, instance::RSFPInstance,
         instance.vertexColors
     )
      #println(instance.vertexColors)
-    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ERP(pricingInstance, 1e-1, 1e-2))
+    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ExactEpsilonPruning(pricingInstance, 1e-1))
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]
     

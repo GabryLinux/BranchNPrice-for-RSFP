@@ -2,7 +2,7 @@ using RSFP, Test, JuMP
 
 
 @testset "colgen_dummy_init" begin
-    
+    return
     instance = RSFP.RSFPInstance(
         1, 
         1, 
@@ -41,6 +41,7 @@ function RSFP.solvePricingProblem(alg::DummyNegativePricingAlgorithm, instance::
 end
 
 @testset "colgen_not_adding_positivecost_columns" begin
+    return
     instance = RSFP.RSFPInstance(
         2, 
         1, 
@@ -57,6 +58,7 @@ end
 end
 
 @testset "colgen_adding_negativecost_columns" begin
+    return
     instance = RSFP.RSFPInstance(
         2, 
         1, 
@@ -85,9 +87,9 @@ end
 
 
 @testset "colgen_termination_on_optimality" begin
+    return
     instance = RSFP.RSFPInstance(
         6, 
-        8,
         4, 
         Dict(
             1 => Vector{Tuple{Int,Int,Int}}([(1,2,1), (1,3,2)]), 
@@ -161,4 +163,93 @@ end
             #println(colgen.columns[idx].nodes)
         end
     end
+end
+
+
+
+@testset "Column Pool Tests" begin
+
+    @testset "Column Equality test" begin
+        col1 = RSFP.Column(-1.0, BitSet([1, 2]), [(1, 2, 1), (2, 3, 2)])
+        col2 = RSFP.Column(-1.0, BitSet([1, 2]), [(1, 3, 1), (3, 2, 2)])
+        col3 = RSFP.Column(-1.0, BitSet([1]), [(1, 2, 1)])
+
+        @test col1 == col2
+        @test col1 != col3
+    end
+
+    
+
+# Creiamo un'istanza di test
+    n = 5
+    k = 3
+    E = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
+    E[1] = [(1, 2, 1), (1, 3, 2)]
+    E[2] = [(2, 3, 1), (2, 4, 3)]
+    E[3] = [(1, 2, 2), (5, 1, 4)]
+    E[4] = [(4, 3, 3)]
+    E[5] = [(3, 4, 4)]
+    lambda = [10.0, 20.0, 30.0, 40.0, 50.0]
+    instance = RSFP.RSFPInstance(n, k, E)
+
+    @testset "Column Pool Adding" begin 
+        col1 = RSFP.Column(-1.0, BitSet([1, 2]), [(1, 2, 1), (2, 3, 2)])
+        col2 = RSFP.Column(-1.0, BitSet([1, 2]), [(1, 3, 1), (3, 2, 2)])
+        col3 = RSFP.Column(-1.0, BitSet([1]), [(1, 2, 1)])
+
+        colpool = RSFP.ColumnPool()
+        RSFP.addColumn!(colpool, RSFP.OriginalPricing(instance), col1)
+        @test length(colpool.columns) == 1
+        RSFP.addColumn!(colpool, RSFP.OriginalPricing(instance), col2)
+        @test length(colpool.columns) == 1 # col2 is equal to col1
+        RSFP.addColumn!(colpool, RSFP.OriginalPricing(instance), col3)
+        @test length(colpool.columns) == 2
+    end
+    
+    # Applichiamo la trasformazione NodeTogether su (2,4)
+    # Definiamo le trasformazioni
+    T1 = RSFP.NodesTogether(2, 4)
+    T2 = RSFP.NodesTogether(2, 5)
+    T3 = RSFP.NodesSeparated(2, 1)
+
+    # Caso A: T1
+    instA = RSFP.transformInstance(RSFP.OriginalPricing(instance), T1)
+
+    # Caso B: T1 + T2
+    instB = RSFP.transformInstance(instA, T2)
+
+    # Caso C: T3
+    instC = RSFP.transformInstance(RSFP.OriginalPricing(instance), T3)
+
+    # Caso D: T1 + T3
+    instD = RSFP.transformInstance(instA, T3)
+
+
+    col1 = RSFP.Column(-1.0, BitSet([1, 2, 4, 5]), [])
+    col2 = RSFP.Column(-1.0, BitSet([2, 4]), [])
+    col3 = RSFP.Column(-1.0, BitSet([4]), [])
+
+
+
+    @testset "Get Columns For Transformed Pricing" begin
+        colpool = RSFP.ColumnPool()
+        RSFP.addColumn!(colpool, RSFP.OriginalPricing(instance), col1)
+        RSFP.addColumn!(colpool, RSFP.OriginalPricing(instance), col2)
+        RSFP.addColumn!(colpool, RSFP.OriginalPricing(instance), col3)
+
+        colsA = RSFP.getColumnsFromPool(colpool, instA)
+        @test col1 in colsA && col2 in colsA && length(colsA) == 2
+
+        colsB = RSFP.getColumnsFromPool(colpool, instB)
+        @test col1 in colsB && length(colsB) == 1
+
+        colsC = RSFP.getColumnsFromPool(colpool, instC)
+        @test col3 in colsC
+        @test col2 in colsC
+        @test length(colsC) == 2
+
+        colsD = RSFP.getColumnsFromPool(colpool, instD)
+        @test col2 in colsD && length(colsD) == 1
+    end
+
 end

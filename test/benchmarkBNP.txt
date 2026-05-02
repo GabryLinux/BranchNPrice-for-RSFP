@@ -1,376 +1,335 @@
 ┌ Info: Exploring node 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 44.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.333333333333333
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 45.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 43
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
 ┌ Info: Master Solution Value: 6.333333333333334
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 39.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 7.0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 3
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+┌ Info: Exploring node 1
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Master Solution Value: 20.0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 4
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Master Solution Value: 20.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 22
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 43
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 6.0
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: 
 │ 
 │ Running instance with V=20 and K=3 and degree=7
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:69
-┌ Info: Optimal objective: 7.0
+┌ Info: Optimal objective: 6.0
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:70
-┌ Info: Optimal solution: [Tuple{Int64, Int64, Int64}[], [(2, 19, 3), (19, 20, 1)], [(4, 12, 3), (12, 11, 2)], [(5, 6, 3), (5, 13, 2)], [(8, 15, 3), (15, 9, 2)], [(10, 19, 3), (10, 17, 2)], [(1, 19, 2), (19, 18, 3)]]
+┌ Info: Optimal solution: [[(1, 11, 3), (1, 18, 2)], [(6, 14, 3), (14, 19, 2), (19, 20, 1)], [(4, 5, 3), (5, 9, 2)], [(13, 16, 3), (13, 15, 2)], [(2, 10, 3), (2, 3, 2)], Tuple{Int64, Int64, Int64}[]]
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:71
-┌ Info: Time taken: 5.4946019 seconds
+┌ Info: Time taken: 4.8616101 seconds
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:72
 ┌ Info: 
 │ 
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:73
 ┌ Info: Exploring node 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 50.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 50
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
 ┌ Info: Master Solution Value: 6.333333333333333
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 41.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 27
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 45
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
 ┌ Info: Master Solution Value: 6.5
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 40.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 7.142857142857143
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 27
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 43
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 5.999999999999999
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 3
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 3
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 44.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 7.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 33
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 43
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 5.999999999999999
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 4
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Master Solution Value: 20.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
+┌ Info: Nodes in tree: 4
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 33
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 45
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 5.5
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 5
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
+┌ Info: Nodes in tree: 5
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 44
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 46
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 5.333333333333333
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
+┌ Info: Exploring node 6
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
+┌ Info: Nodes in tree: 6
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 49
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 38
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 5.5
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
+┌ Info: Exploring node 7
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
+┌ Info: Nodes in tree: 7
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 50
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 44
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 5.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
+┌ Info: Exploring node 8
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
+┌ Info: Nodes in tree: 8
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 35
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 5.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
+┌ Info: Exploring node 9
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Master Solution Value: 20.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 66
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 44
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 5.0
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: 
 │ 
 │ Running instance with V=20 and K=3 and degree=14
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:69
-┌ Info: Optimal objective: 7.0
+┌ Info: Optimal objective: 5.0
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:70
-┌ Info: Optimal solution: [[(3, 11, 3), (3, 14, 2)], [(5, 16, 3), (5, 10, 2)], [(1, 11, 3), (1, 8, 2)], [(4, 11, 3), (4, 17, 1)], [(2, 19, 3), (2, 12, 2)], [(8, 9, 3), (8, 10, 2)], [(1, 11, 3), (1, 8, 2)]]
+┌ Info: Optimal solution: [[(4, 20, 3), (4, 18, 2), (4, 17, 1)], [(6, 19, 2), (19, 17, 3)], [(2, 15, 3), (2, 12, 2)], Tuple{Int64, Int64, Int64}[], Tuple{Int64, Int64, Int64}[]]
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:71
-┌ Info: Time taken: 0.4531817 seconds
+┌ Info: Time taken: 2.5343195 seconds
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:72
 ┌ Info: 
 │ 
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:73
 ┌ Info: Exploring node 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 44.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.375
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 51
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 6.333333333333332
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 47.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.3999999999999995
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 30
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 47
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 6.333333333333334
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 47.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.3999999999999995
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 30
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 47
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 6.333333333333334
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 3
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 3
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 45.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 7.095238095238097
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 4
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 4
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 42.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 7.5
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 5
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 5
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 46.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 7.777777777777777
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 6
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 6
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 41.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 7.0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 7
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Master Solution Value: 20.0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 8
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Master Solution Value: 20.0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 9
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Master Solution Value: 20.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 30
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 46
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 6.0
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: 
 │ 
 │ Running instance with V=20 and K=3 and degree=30
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:69
-┌ Info: Optimal objective: 7.0
+┌ Info: Optimal objective: 6.0
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:70
-┌ Info: Optimal solution: [[(9, 14, 3), (9, 20, 2)], [(2, 11, 3), (11, 20, 2)], [(3, 13, 3), (13, 20, 1)], [(5, 6, 3), (6, 15, 2)], [(1, 9, 3), (1, 14, 2)], [(7, 9, 3), (7, 15, 2)], [(9, 10, 3), (10, 20, 2)]]
+┌ Info: Optimal solution: [[(8, 18, 3), (8, 19, 2)], [(10, 17, 3), (10, 12, 2)], [(6, 7, 3), (6, 14, 2)], [(3, 9, 3), (3, 5, 2)], [(2, 4, 3), (2, 15, 2)], Tuple{Int64, Int64, Int64}[]]
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:71
-┌ Info: Time taken: 1.5590756 seconds
+┌ Info: Time taken: 1.5007649 seconds
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:72
 ┌ Info: 
 │ 
 └ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:73
 ┌ Info: Exploring node 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 39.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 4.857142857142858
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 45
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.75
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 5.142857142857143
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 24
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 53
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.5
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 42.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 5.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 35
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 54
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.5
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 3
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Master Solution Value: 20.0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: 
-│ 
-│ Running instance with V=20 and K=4 and degree=8
-└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:69
-┌ Info: Optimal objective: 5.0
-└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:70
-┌ Info: Optimal solution: [[(11, 8, 4), (8, 17, 3), (8, 1, 2)], [(3, 9, 4), (9, 6, 3), (6, 15, 2)], [(1, 19, 4), (19, 8, 3), (8, 10, 2)], [(4, 13, 4), (13, 20, 3), (4, 5, 1)], [(8, 14, 4), (14, 18, 3), (14, 19, 2)]]
-└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:71
-┌ Info: Time taken: 0.1942487 seconds
-└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:72
-┌ Info: 
-│ 
-└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:73
-┌ Info: Exploring node 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 0
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 40.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 4.958333333333333
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 1
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 5.521739130434782
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 2
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 41.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.0588235294117645
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 3
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 3
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 40.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.413043478260869
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 40
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 53
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.333333333333333
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 4
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 4
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 41.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 5.999999999999999
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 50
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 53
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.25
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 5
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 5
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 34.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 7.382352941176471
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 53
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 50
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.25
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 6
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 6
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 36.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.333333333333332
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 53
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 50
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.25
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 7
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 7
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 41.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 53
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 50
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.25
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 8
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 8
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 41.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.0
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 53
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 48
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 4.000000000000001
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 9
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 9
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.500000000000001
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 66
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 48
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 3.75
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 10
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 10
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.500000000000001
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 82
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 47
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 3.75
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 11
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 11
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 38.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.25
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 85
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 47
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 3.75
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 12
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 12
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.500000000000001
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 85
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64
+┌ Info: Columns : 47
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:94
+┌ Info: Master Solution Value: 3.75
 └ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
 ┌ Info: Exploring node 13
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:62
 ┌ Info: Nodes in tree: 13
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.500000000000001
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 14
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 14
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.500000000000001
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 15
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 15
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.500000000000001
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 16
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 16
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
-┌ Info: Total column generated: 37.
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\ColGen\ColumnGeneration.jl:85
-┌ Info: Master Solution Value: 6.500000000000001
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:9
-┌ Info: Exploring node 17
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:60
-┌ Info: Nodes in tree: 17
-└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:61
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:63
+┌ Info: Columns Generated: 85
+└ @ RSFP C:\Users\Gabry\Desktop\RSFP\src\TreeSearch\TreeSearch.jl:64

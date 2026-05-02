@@ -34,6 +34,7 @@ function solveNode(node::BranchNode, globalState::GlobalState, pricingAlg::Abstr
     leftBranchInstance = RSFP.transformInstance(node.instance, NodesTogether(u,v))
     rightBranchInstance = RSFP.transformInstance(node.instance, NodesSeparated(u,v))
         
+    
     push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), rightBranchInstance))
     push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), leftBranchInstance))
     return childNodes
@@ -42,6 +43,7 @@ end
 function update_upperbound(globalState::GlobalState, newBound::Float64, solution::Vector{BitSet})
     if newBound < globalState.upperbound
         globalState.upperbound = newBound
+        println("Vertices in solution:", solution )
         globalState.optimalSolution = [RSFP.findOriginalEdges( globalState.instance,solution[i]) for i in 1:length(solution)]
         # Prune nodes that cannot beat the new upper bound
         globalState.activeTreeNodes = filter(node -> node.parent_bound <= globalState.upperbound, globalState.activeTreeNodes)
@@ -59,6 +61,7 @@ function branchAndPrice(instance::RSFP.RSFPInstance)
         node = pop!(globalState.activeTreeNodes)
         @info "Exploring node $i"
         @info "Nodes in tree: $(length(globalState.activeTreeNodes))"
+        @info "Columns Generated: $(length(globalState.colPool.columns))\n"
         childNodes = solveNode(node, globalState, HeuristicPricingAlgorithm(1e-8))
         i+=1
         for child in childNodes

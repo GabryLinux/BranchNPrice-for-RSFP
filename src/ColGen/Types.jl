@@ -20,6 +20,16 @@ struct Column
     edges::Vector{Tuple{Int, Int, Int}}  # The edges in the rainbow tree (node1, node2, color)
 end
 
+function Base.:(==)(col1::Column, col2::Column)
+    return col1.nodes == col2.nodes 
+end
+
+function Base.hash(col::Column, h::UInt)
+    # Converti BitSet in array ordinato per garantire hash consistente
+    sorted_nodes = sort(collect(col.nodes))
+    return hash(sorted_nodes, h)  # Hash basato sui nodi coperti
+end
+
 # It represents the context of the column generation, i.e., the master problem and the current set of columns
 struct colgenContext
     model::JuMP.Model               # The JuMP model representing the master problem
@@ -79,3 +89,13 @@ end
 ################################################################################################################
 
 
+############################################# COLUMN POOL ##############################################
+struct ColumnPool
+    columns::Set{Column}
+
+    function ColumnPool()
+        new(Set{Column}())
+    end
+end
+
+############################################################################################################################

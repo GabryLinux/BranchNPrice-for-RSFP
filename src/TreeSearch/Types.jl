@@ -86,9 +86,10 @@ mutable struct GlobalState
     threshold::Float64                  # A threshold for pruning branches (e.g., upper bound on cost)
     instance::RSFPInstance              # The original problem instance (if needed for reference)
     upperbound::Float64
+    colPool::RSFP.ColumnPool
 
     function GlobalState(activeTreeNodes, optimalObjective, optimalSolution, threshold, instance)
-        new(activeTreeNodes, optimalObjective, optimalSolution, threshold, instance, Inf)
+        new(activeTreeNodes, optimalObjective, optimalSolution, threshold, instance, Inf, RSFP.ColumnPool())
     end
 end
 

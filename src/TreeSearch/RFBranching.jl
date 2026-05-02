@@ -255,8 +255,9 @@ function findOriginalEdges(inst::RSFPInstance, verteces::BitSet)
             end
         end
     end
+    
     newInstance = RSFP.Pricing.PricingInstance(inst.n, inst.k, newEdges, [1.0 for _ in 1:inst.n])
-    t = inst.k - 1
+    t = length(verteces) - 1
     solution = RSFP.Pricing.solvePricingProblem(newInstance, t, RSFP.Pricing.ExactEpsilonPruning(t, newInstance, 1e-6))
     return solution.edges
 end
