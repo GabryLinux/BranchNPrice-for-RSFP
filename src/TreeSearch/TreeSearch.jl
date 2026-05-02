@@ -12,25 +12,40 @@ function solveNode(node::BranchNode, globalState::GlobalState, pricingAlg::Abstr
     variables = JuMP.all_variables(colgenContext.model)
     isIntegral = all(var -> JuMP.value(var) <= 1e-6 || JuMP.value(var) >= 1 - 1e-6, variables)
     if isIntegral
-        # Update the global state with the new primal solution if it's better than the current best
-        globalState.optimalObjective = RSFP.getMasterSolutionValue(colgenContext)
-        globalState.optimalSolution = RSFP.getMasterSolution(colgenContext)
-        globalState.activeTreeNodes = OrderedSet{BranchNode}()  # Clear the active tree nodes
+        update_upperbound(globalState, RSFP.getMasterSolutionValue(colgenContext), RSFP.getMasterSolution(colgenContext, node.instance))
         return []
     end
+
+    if RSFP.getMasterSolutionValue(colgenContext) >= globalState.upperbound - 1e-6
+        println("Node pruned by upper bound: $(RSFP.getMasterSolutionValue(colgenContext)) >= $(globalState.upperbound)")
+        return []
+    end
+
+     # If the solution is not integral, we need to branch. We can use the candidate selection function to select the branching candidates.
 
     # Otherwise, we need to branch. We can use the candidate selection function to select the branching candidates.
     activeColumns = [(col.nodes, JuMP.value(var)) for (var, col) in zip(variables, colgenContext.columns)]
     sortedPairs = RSFP.mostFractionalCandidateSelection(activeColumns, getInstance(node.instance))
-    childNodes = BranchNode[]
-    for (u, v) in sortedPairs
-        leftBranchInstance = RSFP.transformInstance(node.instance, NodesTogether(u,v))
-        rightBranchInstance = RSFP.transformInstance(node.instance, NodesSeparated(u,v))
-        push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), rightBranchInstance))
-        push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), leftBranchInstance))
-        
+    if isempty(sortedPairs)
+        return []
     end
+    childNodes = BranchNode[]
+    u,v = sortedPairs[1]  # Select the most fractional pair (u,v) for branching
+    leftBranchInstance = RSFP.transformInstance(node.instance, NodesTogether(u,v))
+    rightBranchInstance = RSFP.transformInstance(node.instance, NodesSeparated(u,v))
+        
+    push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), rightBranchInstance))
+    push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), leftBranchInstance))
     return childNodes
+end
+
+function update_upperbound(globalState::GlobalState, newBound::Float64, solution::Vector{BitSet})
+    if newBound < globalState.upperbound
+        globalState.upperbound = newBound
+        globalState.optimalSolution = [RSFP.findOriginalEdges( globalState.instance,solution[i]) for i in 1:length(solution)]
+        # Prune nodes that cannot beat the new upper bound
+        globalState.activeTreeNodes = filter(node -> node.parent_bound <= globalState.upperbound, globalState.activeTreeNodes)
+    end
 end
 
 
@@ -43,15 +58,15 @@ function branchAndPrice(instance::RSFP.RSFPInstance)
     while !isempty(globalState.activeTreeNodes)
         node = pop!(globalState.activeTreeNodes)
         @info "Exploring node $i"
-        @info "nodes in tree: $(length(globalState.activeTreeNodes))"
-        childNodes = solveNode(node, globalState, HeuristicPricingAlgorithm(1e-3))
+        @info "Nodes in tree: $(length(globalState.activeTreeNodes))"
+        childNodes = solveNode(node, globalState, HeuristicPricingAlgorithm(1e-8))
         i+=1
         for child in childNodes
             push!(globalState.activeTreeNodes, child)
         end
     end
 
-    return globalState.optimalObjective, globalState.optimalSolution
+    return globalState.upperbound, globalState.optimalSolution
 end
 
 

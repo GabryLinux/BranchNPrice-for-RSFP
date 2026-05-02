@@ -91,7 +91,7 @@ function dropColor!(cl::ColoredList, color::Int)
 end
 
 function areColorsAvailable(cl::ColoredList, colors::BitSet)
-    return cl._usedColors ∩ colors == BitSet()
+    return isempty(cl._usedColors ∩ colors)
 end
 
 function Base.length(cl::ColoredList)

@@ -53,8 +53,9 @@ function upperbounding_pruning(pruningStrat::ExactEpsilonPruning, state::State)
 end
 
 function dominance_pruning!(pruningStrat::ExactEpsilonPruning, newSolution::State, solutionSet::PriorityQueue{State, Float64})
+
     keys_to_delete = State[]
-    
+
     for s1 in keys(solutionSet)
         dominance = dominance_check(pruningStrat.dominance, newSolution, s1)
         if dominance == 1
@@ -73,7 +74,12 @@ end
 
 
 function termination_condition(pruningStrat::ExactEpsilonPruning, state::State)
-    if state.cost - get_primal_bound(pruningStrat.upperbounding).cost <= pruningStrat.epsilon
+    update_primal_bound(pruningStrat.upperbounding, state) # Aggiorniamo il miglior primale trovato finora, in modo da avere un gap più preciso
+    ub = compute_upperbound(pruningStrat.upperbounding, state, pruningStrat.instance)
+    pruningStrat.PrimalDualGap = min(pruningStrat.PrimalDualGap, abs(ub - get_primal_bound(pruningStrat.upperbounding).cost)/(abs(ub) + 1e-6)) # Aggiungiamo un piccolo valore per evitare divisioni per zero
+    
+    if pruningStrat.PrimalDualGap <= pruningStrat.epsilon
+        @info "PRIMAL-DUAL GAP: $(pruningStrat.PrimalDualGap) | t: $(pruningStrat.t)\n"
         return true
     else
         return false
@@ -119,6 +125,11 @@ end
 
 function update_t(pruningStrat::ExactEpsilonPruning, new_t::Int)
     return ExactEpsilonPruning(new_t, pruningStrat.instance, pruningStrat.epsilon, pruningStrat.dominance)
+end
+
+function update_t(pruningStrat::ERP, new_t::Int)
+    new_exPruning = update_t(pruningStrat.exPruning, new_t)
+    return ERP(new_t, new_exPruning.instance, new_exPruning.epsilon, pruningStrat.probability)
 end
 
 function dominance_pruning!(pruningStrat::TimeoutExtremePruning, newSolution::State, solutionSet::PriorityQueue{State, Float64})
@@ -232,30 +243,30 @@ end
 
 ####################################################################################################
 
-######################################### TERP Pruning #############################################
+######################################### ERP Pruning #############################################
 
-function checkTimeout(tep::TERPpruning)
-    checkTimeout(tep.tePruning)
+
+function upperbounding_pruning(pruningStrat::ERP, state::State)
+    return upperbounding_pruning(pruningStrat.exPruning, state)
 end
 
-function upperbounding_pruning(pruningStrat::TERPpruning, state::State)
-    return upperbounding_pruning(pruningStrat.tePruning, state)
+function dominance_pruning!(pruningStrat::ERP, newSolution::State, solutionSet::PriorityQueue{State, Float64})
+    if length(solutionSet) > 1e3
+        return
+    end
+    dominance_pruning!(pruningStrat.exPruning, newSolution, solutionSet)
 end
 
-function dominance_pruning!(pruningStrat::TERPpruning, newSolution::State, solutionSet::PriorityQueue{State, Float64})
-    dominance_pruning!(pruningStrat.tePruning, newSolution, solutionSet)
-end
 
-
-function termination_condition(pruningStrat::TERPpruning, state::State)
+function termination_condition(pruningStrat::ERP, state::State)
     p = Binomial(1, pruningStrat.probability)
     if rand(p, 1)[1] == 1
         # Generate a random primal solution by completing the current state with the greedy algorithm
         @info "Generating random primal solution with greedy algorithm..."
-        greedy_solution = greedyRainbowTree(pruningStrat.tePruning.instance, pruningStrat.tePruning.t, state)
-        update_primal_bound(pruningStrat.tePruning.upperbounding, greedy_solution)
+        greedy_solution = greedyRainbowTree(pruningStrat.exPruning.instance, pruningStrat.exPruning.t, state)
+        update_primal_bound(pruningStrat.exPruning.upperbounding, greedy_solution)
     end
-    return termination_condition(pruningStrat.tePruning, state)
+    return termination_condition(pruningStrat.exPruning, state)
 end
 
 

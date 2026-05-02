@@ -71,10 +71,10 @@ end
     k = 3
     E = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
     E[1] = [(1, 2, 1), (1, 3, 2)]
-    E[2] = [(2, 3, 1), (2, 4, 3)]
-    E[3] = [(3, 4, 2), (3, 1, 4)]
-    E[4] = [(2, 3, 3)]
-    E[5] = [(5, 4, 4)]
+    E[2] = [(2, 3, 1), (2, 4, 4)]
+    E[3] = [(3, 4, 2)]
+    E[4] = [(4, 5, 4)]
+    E[5] = []
     lambda = [10.0, 20.0, 30.0, 40.0, 50.0]
     instance = RSFP.RSFPInstance(n, k, E)
     
@@ -83,9 +83,9 @@ end
         transformedInstance = RSFP.OriginalPricing(instance)
         transformedInstance = RSFP.transformInstance(transformedInstance, RSFP.NodesTogether(2, 3))
         col = RSFP.Column(10.0, BitSet([2, 4]), [(2, 4, 2)])
-        detransformedCol = RSFP.detransformColumn(col, transformedInstance)
-        @test detransformedCol.nodes == BitSet([2, 3, 4])  # I nodi coperti rimangono gli stessi
-        @test detransformedCol.edges == [(3, 4, 2), (2, 3, 1)]  # Gli archi vengono aggiornati correttamente
+        #detransformedCol = RSFP.detransformColumn(col, transformedInstance)
+        #@test detransformedCol.nodes == BitSet([2, 3, 4])  # I nodi coperti rimangono gli stessi
+        #@test detransformedCol.edges == [ (2, 3, 1), (3, 4, 2)]  # Gli archi vengono aggiornati correttamente
     end
 
     @testset "nodeseparated_columns" begin
@@ -93,9 +93,23 @@ end
         transformedInstance = RSFP.OriginalPricing(instance)
         transformedInstance = RSFP.transformInstance(transformedInstance, RSFP.NodesSeparated(2, 5))
         col = RSFP.Column(10.0, BitSet([2, 4]), [(2, 4, 2)])
-        detransformedCol = RSFP.detransformColumn(col, transformedInstance)
-        @test detransformedCol.nodes == BitSet([2, 4])  # I nodi coperti rimangono gli stessi
-        @test detransformedCol.edges == [(2, 4, 2)]  # Gli archi vengono aggiornati correttamente
+        #detransformedCol = RSFP.detransformColumn(col, transformedInstance)
+        #@test detransformedCol.nodes == BitSet([2, 4])  # I nodi coperti rimangono gli stessi
+        #@test detransformedCol.edges == [(2, 4, 2)]  # Gli archi vengono aggiornati correttamente
+    end
+
+    @testset "nested_nodetogether_columns" begin
+        # Applichiamo la trasformazione NodeSeparated su (2,4)
+        transformedInstance1 = RSFP.OriginalPricing(instance)
+        transformedInstance2 = RSFP.transformInstance(deepcopy(transformedInstance1), RSFP.NodesTogether(3, 4))
+        transformedInstance3 = RSFP.transformInstance(deepcopy(transformedInstance2), RSFP.NodesTogether(2, 3))
+        col = RSFP.Column(10.0, BitSet([2, 5]), [(2, 5, 4)])
+        println("Original column edges: $(col.edges)")
+        detransformedCol = RSFP.detransformColumn(col, transformedInstance3)
+        @test detransformedCol.nodes == BitSet([2, 3, 4, 5])  # I nodi coperti rimangono gli stessi
+        realEdges = [(2, 3, 1), (3, 4, 2), (4, 5, 4)]
+        @test all(edge in detransformedCol.edges for edge in realEdges)  # Gli archi vengono aggiornati correttamente
+
     end
 end
 

@@ -13,6 +13,10 @@ function transformInstance(tp::AbstractTransformedPricing, trans::NodesTogether)
     # 1. Copia profonda per non sporcare i rami paralleli dell'albero di ricerca
     inst = deepcopy(getInstance(tp))
     u, v = trans.node1, trans.node2
+    newEdges = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
+    for vertex in keys(inst.E)
+        newEdges[vertex] = Vector{Tuple{Int, Int, Int}}()
+    end
 
     # 2. Salvo le informazioni necessarie per la detrasformazione
     oldEdgesU = [(in, out, id) for (in, out, id) in inst.E[u]]
@@ -26,7 +30,7 @@ function transformInstance(tp::AbstractTransformedPricing, trans::NodesTogether)
             break
         end
     end
-    trans = NodeTogetherTransformation(u, v, color, oldEdgesU, oldEdgesV, oldColorsU, oldColorsV)
+    trans = NodeTogetherTransformation(u, v, color, oldEdgesU, oldEdgesV, oldColorsU, oldColorsV, inst.E)
 
     # Aggiorno i profitti
     #inst.lambda[u] += inst.lambda[v]
@@ -38,30 +42,43 @@ function transformInstance(tp::AbstractTransformedPricing, trans::NodesTogether)
     union!(u_colors, v_colors)
     inst.vertexColors[u] = u_colors
 
-
-
-    # Aggiungiamo gli archi uscenti da v a u
-    for (in, out, id) in inst.E[v]
-        
-        if out == v 
-            push!(inst.E[u], (in, u, id))
-            deleteat!(inst.E[v], findfirst(x -> x == (in, out, id), inst.E[v]))
-        end
-    end
-    # Aggiungiamo gli archi entranti a v su u
+    # Aggiungo tutti gli altri archi che non coinvolgono u o v
     for vertex in keys(inst.E)
         for (in, out, id) in inst.E[vertex]
-            if out == v
-                push!(inst.E[vertex], (in, u, id))
-                deleteat!(inst.E[vertex], findfirst(x -> x == (in, out, id), inst.E[vertex]))
+            if in != v && out != v
+                push!(newEdges[vertex], (in, out, id))
             end
         end
     end
 
-    # Rimuoviamo la lista di adiacenza di v
-    inst.E[v] = Tuple{Int, Int, Int}[]
+    # Aggiungiamo gli archi uscenti da v a u
+    for (in, out, id) in inst.E[v]
+        if in != out
+            push!(newEdges[u], (u, out, id))
+        end
+        #deleteat!(inst.E[v], findfirst(x -> x == (in, out, id), inst.E[v]))
+    end
+    # Aggiungiamo gli archi entranti a v su u
+    for vertex in keys(inst.E)
+        for (in, out, id) in inst.E[vertex]
+            if out == v && in != out
+                push!(newEdges[vertex], (in, u, id))
+                #deleteat!(inst.E[vertex], findfirst(x -> x == (in, out, id), inst.E[vertex]))
+            end
+        end
+    end
+    # Aggiungiamo gli archi uscenti da u
+    for (in, out, id) in inst.E[u]
+        if in != out
+            push!(newEdges[u], (in, out, id))
+        end
+    end
+    
 
-    return TransformedPricing(inst, trans, tp)
+    # Rimuoviamo la lista di adiacenza di v
+    #inst.E[v] = Tuple{Int, Int, Int}[]
+
+    return TransformedPricing(RSFPInstance(inst.n, inst.k, inst.vertexK, newEdges, inst.vertexColors ), trans, tp)
 end
 
 """
@@ -152,48 +169,66 @@ function mapSolutionToOriginal(nodesInSolution::Vector{Int}, trans::NodeTogether
 end
 
 function detransformColumn(col::Column, tp::NodeTogetherTransformation)
-    # 1. Ripristiniamo i nodi: u c'è già, aggiungiamo v
-    new_nodes = copy(col.nodes)
-    push!(new_nodes, tp.v)
-    new_edges = Tuple{Int, Int, Int}[]
-    sizehint!(new_edges, length(col.edges) + 1)
-    println("edgeColor: ", tp.edgeColor)
-    # 2. Analisi degli archi
-    for (n1, n2, color) in col.edges
-        if n1 == tp.u || n2 == tp.u
-            # Troviamo il nodo all'altro capo dell'arco
-            neighbor = (n1 == tp.u) ? n2 : n1
-            
-            # Verifichiamo se v aveva un arco verso questo 'neighbor' con questo 'color'
-            # Cerchiamo (v, neighbor, color) o (neighbor, v, color)
-            is_from_v = any(e -> 
-                            ((e[1] == tp.v && e[2] == neighbor) || (e[2] == tp.v && e[1] == neighbor)), 
-                            tp.oldEdgesV)
-            
-            if is_from_v
-                # L'arco apparteneva a v, lo riassegniamo a v
-                push!(new_edges, (tp.v, neighbor, color))
-            else
-                # Altrimenti lo lasciamo su u
-                push!(new_edges, (n1, n2, color))
-            end
-        else
-            # L'arco non tocca u, lo teniamo così com'è
-            push!(new_edges, (n1, n2, color))
+    new_vertices = copy(col.nodes)
+    push!(new_vertices, tp.v)
+    new_edges = []
+    oldEdge = (tp.u, tp.v, tp.edgeColor)
+    push!(new_edges, oldEdge)
+    usedColors = BitSet()
+    push!(usedColors, tp.edgeColor)
+    for (input, output, color) in col.edges
+        if input != tp.u && output != tp.u
+            push!(usedColors, color)
         end
     end
 
-    # 3. Il "Ponte" tra u e v
-    # Per ripristinare l'albero, dobbiamo aggiungere l'arco originale tra u e v
-    # Lo cerchiamo tra gli archi di u che puntavano a v (o viceversa)
-    idx_uv = findfirst(e -> (e[1] == tp.u && e[2] == tp.v) || 
-                            (e[2] == tp.u && e[1] == tp.v), tp.oldEdgesU)
-    
-    if idx_uv !== nothing
-        push!(new_edges, tp.oldEdgesU[idx_uv])
+
+    for (input, output, color) in col.edges
+        if input == tp.u
+        allCandidateArcsRtoV = [e for e in tp.oldEdgesV if e[2] == output && e[3] == color]
+        allCandidateArcsUtoR = [e for e in tp.oldEdgesU if e[2] == output && e[3] == color]
+        allCandidateArcs = union(allCandidateArcsRtoV, allCandidateArcsUtoR)
+        #println("Candidate arcs: $allCandidateArcs")
+        allCandidateArcs = [e for e in allCandidateArcs if !(e[3] in tp.oldColorsU || e[3] in tp.oldColorsV) && !(e[3] in usedColors)]
+        #println("Filtered candidate arcs: $allCandidateArcs\n\n\n")
+        if !isempty(allCandidateArcs) # Se possibili archi tra da r a v
+            # Filtro in base ai colori in u e v
+            # Filtro in base ad altri colori presenti già nel set di archi
+            push!(new_edges, allCandidateArcs[1])
+            push!(usedColors, allCandidateArcs[1][3])
+        else # Se nessun arco possibile, aggiungo direttamente
+            push!(new_edges, (input, output, color))
+            push!(usedColors, color)
+        end
+        elseif output == tp.u
+            allCandidateArcsRtoV = [e for e in tp.oldEdgesV if e[1] == input && e[3] == color]
+            allCandidateArcsUtoR = [e for e in tp.oldEdgesU if e[1] == input && e[3] == color]
+            allCandidateArcs = union(allCandidateArcsRtoV, allCandidateArcsUtoR)
+
+            #println("Candidate arcs: $allCandidateArcs")
+            allCandidateArcs = [e for e in allCandidateArcs if !(e[3] in tp.oldColorsU || e[3] in tp.oldColorsV) && !(e[3] in usedColors)]
+            #println("Filtered candidate arcs: $allCandidateArcs\n\n\n")
+            if !isempty(allCandidateArcs) # Se possibili archi tra da r a v
+                # Filtro in base ai colori in u e v
+                # Filtro in base ad altri colori presenti già nel set di archi
+                push!(new_edges, allCandidateArcs[1])
+                push!(usedColors, allCandidateArcs[1][3])
+            else # Se nessun arco possibile, aggiungo direttamente
+                push!(new_edges, (input, output, color))
+                push!(usedColors, color)
+            end
+        else
+            push!(new_edges, (input, output, color))
+            push!(usedColors, color)
+        end
     end
 
-    return Column(0.0, new_nodes, new_edges)
+
+    return Column(
+        0.0,
+        new_vertices,
+        new_edges
+    )
 end
 
 function detransformColumn(col::Column, tp::NodeSeparatedTransformation)
@@ -202,10 +237,32 @@ end
 
 function detransformColumn(col::Column, tp::TransformedPricing)
     transformedCol = detransformColumn(col, tp.transfomation)
+    #println("Detrasformazione con trasformazione: $(transformedCol.edges)")
+    #println("Tipo trasformazione: $(tp.parent.instance.E)\n")
     return detransformColumn(transformedCol, tp.parent)
 end
 
+function findOriginalEdges(inst::RSFPInstance, verteces::BitSet)
+    newEdges = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
+    for vertex in keys(inst.E)
+            newEdges[vertex] = Vector{Tuple{Int, Int, Int}}()
+    end
+
+    for vertex in verteces
+        for (u, v, color) in inst.E[vertex]
+            if u in verteces && v in verteces
+                push!(newEdges[vertex], (u, v, color))
+            end
+        end
+    end
+    newInstance = RSFP.Pricing.PricingInstance(inst.n, inst.k, newEdges, [1.0 for _ in 1:inst.n])
+    t = inst.k - 1
+    solution = RSFP.Pricing.solvePricingProblem(newInstance, t, RSFP.Pricing.ExactEpsilonPruning(t, newInstance, 1e-6))
+    return solution.edges
+end
+
 function detransformColumn(col::Column, tp::OriginalPricing)
+    #println("Detrasformazione con trasformazione: $(col.edges)")
     return col  # La colonna originale non ha trasformazioni da detrasformare
 end
 

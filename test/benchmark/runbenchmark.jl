@@ -47,13 +47,13 @@ function getPricingInstancesFromJSONFile(filename::String)
 end
 
 function runPricingTests()
-    instances = getPricingInstancesFromJSONFile("./benchmark/instances.json")
+    instances = getPricingInstancesFromJSONFile("./benchmark/instancesPricing.json")
     for instance in instances
-        println("Running instance with V=$(instance.n) and K=$(instance.k)")
         
-        pruningStrategy = RSFP.Pricing.TimeoutExtremePruning(instance, 0.1, 1e-6)
+        pruningStrategy = RSFP.Pricing.ERP(instance, 1e-2, 1e-4)
         elapsed = @elapsed RSFP.Pricing.solvePricingProblem(instance, pruningStrategy)
-        println("Time taken: $(elapsed) seconds")
+        @info "\nSolved instance with V=$(instance.n) and K=$(instance.k) and degree=$(instance.E[1] |> length)"
+        @info "Time taken: $(elapsed) seconds\n\n\n"
         println("\n")
     end
 end
@@ -62,14 +62,15 @@ function runRSFPTests()
     disableLogging()
     instances = getRSFPInstancesFromJSONFile("./benchmark/instances.json")
     for instance in instances
-        println("Running instance with V=$(instance.n) and K=$(instance.k)")
+
         
         #elapsed = @elapsed RSFP.branchAndPrice(instance)
         (obj, solution), elapsed = @timed RSFP.branchAndPrice(instance)
-        println("Optimal objective: $obj")
-        println("Optimal solution: $solution")
-        println("Time taken: $(elapsed) seconds")
-        println("\n")
+        @info "\n\nRunning instance with V=$(instance.n) and K=$(instance.k) and degree=$(instance.E[1] |> length)"
+        @info "Optimal objective: $obj"
+        @info "Optimal solution: $solution"
+        @info "Time taken: $(elapsed) seconds"
+        @info "\n\n"
     end
 end
 
@@ -89,5 +90,12 @@ end
 if nthreads() == 1
     error("Run this script with julia --threads auto to enable multithreading and speed up the execution of the tests.")
 end
+
+function enableLoggingOnFile(filename::String)
+    file_logger = FileLogger(filename)
+    global_logger(file_logger)
+end
+
+enableLoggingOnFile("benchmarkBNP.txt")
 #runPricingTests()
 runRSFPTests()

@@ -1,5 +1,16 @@
 import JuMP
 
+########################################### STABILIZATION ######################################################
+
+mutable struct singleParameterStabilization
+    alpha::Float64
+    stabilityCenter::Vector{Float64}
+    centerUpperbound::Float64
+    singleParameterStabilization(alpha::Float64, n_variables::Int) = new(alpha, zeros(n_variables), 0.0)
+end
+
+################################################################################################################
+
 ########################################### MAIN DATA STRUCTURES ############################################
 
 # It represents a column in the master problem, i.e., a rainbow tree with its cost and the set of nodes it covers
@@ -11,9 +22,21 @@ end
 
 # It represents the context of the column generation, i.e., the master problem and the current set of columns
 struct colgenContext
-    model::JuMP.Model           # The JuMP model representing the master problem
-    instance::RSFPInstance      # The original instance of the problem
-    columns::Vector{Column}     # List of columns (rainbow trees) currently in the master problem
+    model::JuMP.Model               # The JuMP model representing the master problem
+    instance::RSFPInstance          # The original instance of the problem
+    columns::Vector{Column}         # List of columns (rainbow trees) currently in the master problem
+    vars::Vector{JuMP.VariableRef}  # List of variables in the model
+    stabilization::singleParameterStabilization  # The stabilization strategy used in the column generation
+
+    function colgenContext(model, instance, columns, vars)
+        stabilization = singleParameterStabilization(0.5, length(vars))  # Example: alpha = 0.5
+        new(model, instance, columns, vars, stabilization)
+    end
+
+    function colgenContext(model, instance, columns, vars, alpha)
+        stabilization = singleParameterStabilization(alpha, length(vars))
+        new(model, instance, columns, vars, stabilization)
+    end
 end
 
 ##############################################################################################################
@@ -54,3 +77,5 @@ struct ExactPricingAlgorithm <: AbstractPricingAlgorithm
 end
 
 ################################################################################################################
+
+

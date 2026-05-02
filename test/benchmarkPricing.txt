@@ -1,0 +1,168 @@
+┌ Info: Solving pricing problem for t in 2:2 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 2.9427323944356942
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=3 and degree=9
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0025721 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:2 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 2.5265982092365036
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=3 and degree=12
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0003279 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:2 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 1.9302296014478129
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=3 and degree=22
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0007432 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:3 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 1.9590724546558285
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 2.4147360926789387
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=4 and degree=8
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0256424 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:3 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 2.531737871381893
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 3.5427030454203434
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=4 and degree=17
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0010647 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:3 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 1.852970898844641
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 3.006469309558522
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=4 and degree=31
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0038999 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:4 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 2.1880207291021416
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 3.64923407501229
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 4 with cost = 3.9480447791368576
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=5 and degree=7
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0012005 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:4 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 1.7055572865864308
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 2.9140490488210324
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 4 with cost = 2.9850260916453824
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=5 and degree=17
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0157369 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:4 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 2.7373811666080092
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 3.714467188871285
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 4 with cost = 4.22279528380638
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=5 and degree=31
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0043382 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:5 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 1.8357078530153603
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 2.7884872597522747
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 4 with cost = 3.7179700978979895
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 5 with cost = 4.908001723579692
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=6 and degree=6
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0093772 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:5 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 2.1223925326553035
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 2.9687656488008836
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 4 with cost = 3.9527194075897887
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 5 with cost = 4.764152387138802
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=6 and degree=20
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.0052329 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56
+┌ Info: Solving pricing problem for t in 2:5 using 12 threads...
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:166
+┌ Info: Solved for t = 2 with cost = 2.4233179127221227
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 3 with cost = 3.358233610734611
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 4 with cost = 4.345780596837608
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: Solved for t = 5 with cost = 5.177064745149915
+└ @ RSFP.Pricing C:\Users\Gabry\Desktop\RSFP\src\Pricing\PricingProblem.jl:172
+┌ Info: 
+│ Solved instance with V=20 and K=6 and degree=28
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:55
+┌ Info: Time taken: 0.235464 seconds
+│ 
+│ 
+└ @ Main C:\Users\Gabry\Desktop\RSFP\test\benchmark\runbenchmark.jl:56

@@ -83,17 +83,18 @@ struct NoPruning <: AbstractPruning
     NoPruning(t::Int) = new(DummyUpperbound(t))
 end
 
-struct ExactEpsilonPruning <: AbstractPruning
+mutable struct ExactEpsilonPruning <: AbstractPruning
     t::Int                              # The cardinality of the tree   
     instance::PricingInstance      # The original instance of the problem, needed to compute the upperbound
     dominance::AbstractDominance        # The dominance relation used to prune the states
     upperbounding::AbstractUpperbound   # The upperbound used to prune the states
     epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
+    PrimalDualGap::Float64              # After the termination of the algorithm, the gap between the best primal solution found and the best dual solution found, used to evaluate the quality of the solutions found
 
-    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), epsilon)
-    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(t, instance, dominance, initGRNUpperbound(instance, t), epsilon)
-    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(0, instance, dominance, initGRNUpperbound(instance, 0), epsilon)
-    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64) = new(0, instance, ExactDominance(), initGRNUpperbound(instance, 0), epsilon)
+    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), epsilon, Inf)
+    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(t, instance, dominance, initGRNUpperbound(instance, t), epsilon, Inf)
+    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(0, instance, dominance, initGRNUpperbound(instance, 0), epsilon, Inf)
+    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64) = new(0, instance, ExactDominance(), initGRNUpperbound(instance, 0), epsilon, Inf)
 end
 
 mutable struct TimeoutExtremePruning <: AbstractPruning 
@@ -114,13 +115,14 @@ mutable struct TimeoutExtremePruning <: AbstractPruning
     TimeoutExtremePruning(instance::PricingInstance, MAX_SECONDS::Float64, epsilon::Float64) = new(0, instance, ExactDominance(), initGRNUpperbound(instance, 0), MAX_SECONDS, epsilon, time(), false, Inf)
 end
 
-# Timeout Extreme with Random Primal generation (TERP) Pruning
-mutable struct TERPpruning <: AbstractPruning 
-    tePruning::TimeoutExtremePruning
+# Exact with Random Primal generation (ERP) Pruning
+mutable struct ERP <: AbstractPruning 
+    exPruning::ExactEpsilonPruning # The exact epsilon pruning used to prune the states
     upperbounding::AbstractUpperbound # The upperbound used to prune the states, we keep it here to be able to update the primal bound with the random solutions generated
     probability::Float64 # The probability of generating a random primal solution at each iteration, 
     # used to balance exploration and exploitation
-    TERPpruning(t::Int, instance::PricingInstance, time_limit::Float64, epsilon::Float64, probability::Float64) = new(TimeoutExtremePruning(t, instance, time_limit, epsilon), initGRNUpperbound(instance, t), probability)
+    ERP(t::Int, instance::PricingInstance, epsilon::Float64, probability::Float64) = new(ExactEpsilonPruning(t, instance,  epsilon), initGRNUpperbound(instance, t), probability)
+    ERP(instance::PricingInstance, epsilon::Float64, probability::Float64) = new(ExactEpsilonPruning(0, instance, epsilon), initGRNUpperbound(instance, 0), probability)
 end
 
 

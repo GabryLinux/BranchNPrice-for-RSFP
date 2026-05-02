@@ -13,7 +13,9 @@ function mostFractionalCandidateSelection(activeColumns::Vector{Tuple{BitSet, Fl
         for i in colNodes
             for (_, j, _) in instance.E[i]
                 if j in colNodes
-                    cooccurrenceMatrix[i, j] += min(1 - fractionalValue, fractionalValue)  # Incrementa la co-occorrenza pesata dalla frazionalità della colonna
+                    if isempty(intersect(instance.vertexColors[i], instance.vertexColors[j]))  # Solo se i punti non sono ancora separati.
+                        cooccurrenceMatrix[i, j] += min(1 - fractionalValue, fractionalValue)  # Incrementa la co-occorrenza pesata dalla frazionalità della colonna
+                    end
                 end
             end
         end

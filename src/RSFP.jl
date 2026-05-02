@@ -39,5 +39,6 @@ include("TreeSearch/TreeSearch.jl")
 include("TreeSearch/RFBranching.jl")
 include("TreeSearch/CandidateSelection.jl")
 include("ColGen/ColumnGeneration.jl")
+include("ColGen/Stabilization.jl")
 
 end # module RSFP

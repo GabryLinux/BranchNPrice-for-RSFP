@@ -31,6 +31,7 @@ function baseRainbowTrees(instance::PricingInstance, pruningStrategy::AbstractPr
 
         Base.push!(solutionSet, state => ub)
     end
+
     return PricingProblem(instance, 0.0, solutionSet)
 end
 
@@ -159,7 +160,7 @@ end
 # Solves the pricing problem for all t from 2 to k, using the given pruning strategy. 
 # It parallelizes the computation across multiple threads if available.
 function solvePricingProblem(instance::PricingInstance, pruningStrategy::AbstractPruning)
-    T = instance.k - 1 # The maximum cardinality of a rainbow tree is k-1, since we cannot use more than k colors
+    T = instance.k # The maximum cardinality of a rainbow tree is k-1, since we cannot use more than k colors
     t_values = 2:T
     
     @info "Solving pricing problem for t in 2:$T using $(Threads.nthreads()) threads..."
@@ -168,7 +169,6 @@ function solvePricingProblem(instance::PricingInstance, pruningStrategy::Abstrac
 
         local_strategy = update_t(pruningStrategy, t)
         solution = solvePricingProblem(instance, t, local_strategy)
-
         @info "Solved for t = $t with cost = $(solution.cost)"
         return solution
     end

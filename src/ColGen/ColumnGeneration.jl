@@ -16,10 +16,12 @@ function modelInitialization()
     )
 
     set_attribute(model, "presolve", "off")             # Don't rebuild the model at each iteration
-    set_attribute(model, "solver", "simplex")           # Use the primal simplex for more stable duals
+    set_attribute(model, "solver", "ipm")           # Use the primal simplex for more stable duals
     set_attribute(model, "simplex_strategy", 2)         # 2 = dual
     set_attribute(model, "parallel", "off")             # Avoid overhead
     set_attribute(model, "output_flag", false)          # Nonactive outputs
+    set_attribute(model, "primal_feasibility_tolerance", 1e-8)
+    set_attribute(model, "dual_feasibility_tolerance", 1e-8)
     return model
 end
 ######################################################################################
@@ -31,26 +33,30 @@ end
 function initColumnGeneration(::DummyCGInitialization, instance::RSFPInstance)
     model = modelInitialization()
     columns = Vector{Column}()
-
+    vars = Vector{JuMP.VariableRef}()
     for i in 1:instance.n
         nodes = BitSet()           
         push!(nodes, i)     
-        push!(columns, Column(0.0, nodes, Vector{Tuple{Int, Int, Int}}()))  # Dummy column with cost 0 and no edges
+        push!(columns, Column(-1.0, nodes, Vector{Tuple{Int, Int, Int}}()))  # Dummy column with cost 1 and no edges
     end
     
     # Column initialization
     n_cols = length(columns)
-    @variable(model, 0 <= theta[1:n_cols] <= 1)
+    for i in 1:n_cols
+        var = @variable(model, lower_bound = 0, upper_bound = 1, base_name = "theta_$i")
+        push!(vars, var)
+    end
+    
     
     # Constraints initialization
     for i in 1:instance.n
-        @constraint(model, sum(theta[j] for (j, col) in enumerate(columns) if i in col.nodes) >= 1)
+        @constraint(model, sum(vars[j] for (j, col) in enumerate(columns) if i in col.nodes) >= 1)
     end
     
     # Objective initialization
-    @objective(model, Min, sum(theta[j] for (j, col) in enumerate(columns)))
+    @objective(model, Min, sum(vars[j] for (j, col) in enumerate(columns)))
     
-    return colgenContext(model, instance, columns)
+    return colgenContext(model, instance, columns, vars, 0.2) # 0.05
 end
 
 function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState, pricingAlg::AbstractPricingAlgorithm)
@@ -60,13 +66,23 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
     #@info "Starting column generation..."
     while true
         JuMP.optimize!(colgen.model)
+        obj_val = JuMP.objective_value(colgen.model)
         duals = JuMP.shadow_price.(JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false))
-        newColumn = solvePricingProblem(pricingAlg, colgen.instance, duals, colgen)
+        duals = RSFP.stabilizedLambda(colgen.stabilization, duals)
 
-        # Add additional stopping criterion (e.g. the dual-primal gap with lagrangian relaxation)
-        if newColumn.cost >= -0.0001
-            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-3), colgen.instance, duals, colgen)
-            if newColumn.cost >= -0.0001
+        newColumn = solvePricingProblem(pricingAlg, colgen.instance, duals, colgen)
+        lb = obj_val + min(newColumn.cost, 0)  # lower bound lagrangiano (scrivere l'equazione corretta)
+
+        if lb > globalState.upperbound + 1e-6
+            println("Node pruned by upper bound: LB = $lb, UB = $(globalState.upperbound)")
+            break
+        end
+        RSFP.updateStabilityCenter!(colgen.stabilization, lb, duals)
+
+        if newColumn.cost >= -1e-6
+            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-6), colgen.instance, duals, colgen)
+            if newColumn.cost >= -1e-6
+                @info "Total column generated: $(length(colgen.columns))."
                 break
             end
         end
@@ -74,6 +90,7 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
         push!(colgen.columns, newColumn)
         #@info "Master Problem Value: $(JuMP.objective_value(colgen.model)).\nNumber of columns: $(length(colgen.columns))."
         var = @variable(colgen.model, lower_bound=0, upper_bound=1)
+        push!(colgen.vars, var)
         constraints = JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false)
         for (i, constr) in enumerate(constraints)
             if i in newColumn.nodes
@@ -90,8 +107,25 @@ function getMasterSolutionValue(colgenCtx::colgenContext)
     return JuMP.objective_value(colgenCtx.model)
 end
 
-function getMasterSolution(colgenCtx::colgenContext)
-    return [colgenCtx.columns[i].edges for (i, var) in enumerate(JuMP.all_variables(colgenCtx.model)) if JuMP.value(var) >= 1 - 1e-6]
+function getMasterSolution(colgenCtx::colgenContext, tp::TransformedPricing)
+    col_indices = [i for i in 1:length(colgenCtx.vars) if JuMP.value(colgenCtx.vars[i]) >= 1 - 1e-6]
+    active_cols = colgenCtx.columns[col_indices]
+    #println([col.nodes for col in active_cols])
+    #println([col.edges for col in active_cols])
+    # Restituisce le colonne completamente detrasformate
+    verteces = [RSFP.detransformColumn(c, tp).nodes for c in active_cols]
+    return verteces
+    #findOriginalEdges
+end
+
+function getMasterSolution(colgenCtx::colgenContext, tp::OriginalPricing)
+    col_indices = [i for i in 1:length(colgenCtx.vars) if JuMP.value(colgenCtx.vars[i]) >= 1 - 1e-6]
+    active_cols = colgenCtx.columns[col_indices]
+    #println([col.nodes for col in active_cols])
+    #println([col.edges for col in active_cols])
+    # Restituisce le colonne completamente detrasformate
+    verteces = [c.nodes for c in active_cols]
+    return verteces
 end
 
 ##################################################################################################################
@@ -122,7 +156,7 @@ function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, instance::RSFPInst
     sortedResults = filter(r -> !isinf(r.cost), sortedResults)  # Filter out infeasible solutions
     bestState = sortedResults[1]
     
-    return (Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges), pr.PrimalDualGap)
+    return Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges)
 end
 
 
@@ -147,11 +181,13 @@ function solvePricingProblem(epa::ExactPricingAlgorithm, instance::RSFPInstance,
     pricingInstance = Pricing.PricingInstance(
         instance.n,
         instance.k,
+        instance.vertexK,
         instance.E,
         -duals,
+        instance.vertexColors
     )
-
-    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ExactEpsilonPruning(pricingInstance, 1e-6, Pricing.ExactDominance()))
+     #println(instance.vertexColors)
+    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ERP(pricingInstance, 1e-1, 1e-2))
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]
     

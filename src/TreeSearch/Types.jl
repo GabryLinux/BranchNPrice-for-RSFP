@@ -29,6 +29,7 @@ struct NodeTogetherTransformation <: AbstractTransformation
     oldEdgesV::Vector{Tuple{Int, Int, Int}}
     oldColorsU::BitSet
     oldColorsV::BitSet
+    allOldEdges::Dict{Int, Vector{Tuple{Int, Int, Int}}}
 end
 
 # Caso "Separate": i nodi u e v NON possono stare nella stessa componente
@@ -84,6 +85,11 @@ mutable struct GlobalState
     optimalSolution::Vector{Vector{Tuple{Int, Int, Int}}}  # The best solution found so far (list of rainbow trees)
     threshold::Float64                  # A threshold for pruning branches (e.g., upper bound on cost)
     instance::RSFPInstance              # The original problem instance (if needed for reference)
+    upperbound::Float64
+
+    function GlobalState(activeTreeNodes, optimalObjective, optimalSolution, threshold, instance)
+        new(activeTreeNodes, optimalObjective, optimalSolution, threshold, instance, Inf)
+    end
 end
 
 import Base: isless

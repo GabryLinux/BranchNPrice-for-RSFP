@@ -10,7 +10,7 @@ using DataStructures
 #end
 
 @testset "RF_tests" begin
-    #include("RF_tests/alltests.jl")
+    include("RF_tests/alltests.jl")
 end
 
 #@testset "candidate_selection_tests" begin
