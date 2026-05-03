@@ -45,7 +45,7 @@ end
 ############################### EXACT EPSILON PRUNING ############################
 function upperbounding_pruning(pruningStrat::ExactEpsilonPruning, state::State)
     ub = compute_upperbound(pruningStrat.upperbounding, state, pruningStrat.instance)
-    if ub <= get_primal_bound(pruningStrat.upperbounding).cost + pruningStrat.epsilon
+    if ub <= get_primal_bound(pruningStrat.upperbounding).cost + pruningStrat.epsilon || length(state.edges) > pruningStrat.t
         return -Inf
     else
         return ub

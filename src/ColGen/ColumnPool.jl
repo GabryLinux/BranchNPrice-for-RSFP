@@ -6,9 +6,9 @@
 """
     It returns true if the column satisfies the node-merging transformation, false otherwise.
 """
-function satisfyConstraint(col::Column, tp::NodeTogetherTransformation)
-    u = tp.u
-    v = tp.v
+function satisfyConstraint(col::Column, tp::NodesTogether)
+    u = tp.node1
+    v = tp.node2
     if (u in col.nodes) && (v in col.nodes) || !(u in col.nodes) && !(v in col.nodes)
         return true
     else        
@@ -19,9 +19,9 @@ end
 """
     It returns true if the column satisfies the node-separation transformation, false otherwise.
 """
-function satisfyConstraint(col::Column, tp::NodeSeparatedTransformation)
-    u = tp.u
-    v = tp.v
+function satisfyConstraint(col::Column, tp::NodesSeparated)
+    u = tp.node1
+    v = tp.node2
     if (u in col.nodes) && !(v in col.nodes) || 
         !(u in col.nodes) && (v in col.nodes) || 
         !(u in col.nodes) && !(v in col.nodes)
@@ -32,13 +32,15 @@ function satisfyConstraint(col::Column, tp::NodeSeparatedTransformation)
 end
 
 
-function satisfyConstraint(col::Column, tp::TransformedPricing)
-    return satisfyConstraint(col, tp.transfomation) && satisfyConstraint(col, tp.parent)
-end
-
-function satisfyConstraint(col::Column, tp::OriginalPricing)
+function satisfyConstraint(col::Column, tp::Vector{AbstractPricingConstraint})
+    for constraint in tp
+        if !satisfyConstraint(col, constraint)
+            return false
+        end
+    end
     return true
 end
+
 
 function addColumn!(pool::ColumnPool, tp::TransformedPricing, col::Column)
     vertices = RSFP.detransformColumn(col, tp).nodes
@@ -57,7 +59,7 @@ function addColumn!(pool::ColumnPool, instance::RSFP.AbstractTransformedPricing,
     end
 end
 
-function getColumnsFromPool(pool::ColumnPool, tp::AbstractTransformedPricing)
+function getColumnsFromPool(pool::ColumnPool, tp::Vector{AbstractPricingConstraint})
     possibleColumns = Vector{Column}()
     for col in pool.columns
         if satisfyConstraint(col, tp)

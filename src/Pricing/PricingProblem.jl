@@ -18,7 +18,7 @@ function baseRainbowTrees(instance::PricingInstance, pruningStrategy::AbstractPr
 
         initial_cost = instance.lambda[v]
         initial_list = getColorListFromEdges(instance.k, available)
-        
+        pushColorList!(initial_list, instance.E[v], instance.vertexColors[v])            
         state = State(
             v, 
             initial_list, 
@@ -27,9 +27,16 @@ function baseRainbowTrees(instance::PricingInstance, pruningStrategy::AbstractPr
             initial_cost
         )
 
-        ub = upperbounding_pruning(pruningStrategy, state)
+        for color in instance.vertexColors[v]
+            if color <= instance.k
+                push!(state.edges, (v, v, color)) # Aggiungo un arco fittizio che collega il nodo a se stesso, per rappresentare l'uso di quel colore
+            end
+        end
 
-        Base.push!(solutionSet, state => ub)
+        
+
+        ub = upperbounding_pruning(pruningStrategy, state)
+        !isinf(ub) && Base.push!(solutionSet, state => ub)
     end
 
     return PricingProblem(instance, 0.0, solutionSet)
@@ -61,7 +68,6 @@ function generateState(instance::PricingInstance, oldState::State, newEdge::Tupl
 
     # If the colors of the new vertex are not available, we cannot add it to the tree 
     if !areColorsAvailable(newAvailable, instance.vertexColors[newEdge[2]])
-        println("Colors of vertex $(newEdge[2]) are not available, skipping...\n\n\n\n\n")
         return State(
             oldState.root, 
             oldState.availableEdges, 
@@ -71,6 +77,13 @@ function generateState(instance::PricingInstance, oldState::State, newEdge::Tupl
         )
     end
 
+    # Per ogni colore (non artificial) del nodo aggiunto, aggiungo un arco fittizio
+    for color in instance.vertexColors[newEdge[2]]
+        if color <= instance.k
+            #println("Adding fictitious edge for color $color of vertex $(newEdge[2])\n\n\n\n\n")
+            push!(newEdges, (newEdge[2], newEdge[2], color)) # Aggiungo un arco fittizio che collega il nodo a se stesso, per rappresentare l'uso di quel colore
+        end
+    end
 
     pushColorList!(newAvailable, instance.E[newEdge[2]], instance.vertexColors[newEdge[2]])
     
@@ -132,9 +145,11 @@ function solvePricingProblem(instance::PricingInstance, t::Int, pruningStrategy:
     newLambda = [l + abs(minLambda) for l in instance.lambda]
     newInstance = PricingInstance(
         instance.n, 
-        instance.k, 
+        instance.k,
+        instance.vertexK, 
         instance.E, 
-        newLambda
+        newLambda,
+        instance.vertexColors,
     )
 
     
@@ -162,7 +177,7 @@ end
 function solvePricingProblem(instance::PricingInstance, pruningStrategy::AbstractPruning)
     T = instance.k # The maximum cardinality of a rainbow tree is k-1, since we cannot use more than k colors
     t_values = 2:T
-    
+
     @info "Solving pricing problem for t in 2:$T using $(Threads.nthreads()) threads..."
     
     results = ThreadsX.map(t_values) do t

@@ -12,7 +12,7 @@ function solveNode(node::BranchNode, globalState::GlobalState, pricingAlg::Abstr
     variables = JuMP.all_variables(colgenContext.model)
     isIntegral = all(var -> JuMP.value(var) <= 1e-6 || JuMP.value(var) >= 1 - 1e-6, variables)
     if isIntegral
-        update_upperbound(globalState, RSFP.getMasterSolutionValue(colgenContext), RSFP.getMasterSolution(colgenContext, node.instance))
+        update_upperbound(globalState, RSFP.getMasterSolutionValue(colgenContext), RSFP.getMasterSolution(colgenContext))
         return []
     end
 
@@ -25,18 +25,22 @@ function solveNode(node::BranchNode, globalState::GlobalState, pricingAlg::Abstr
 
     # Otherwise, we need to branch. We can use the candidate selection function to select the branching candidates.
     activeColumns = [(col.nodes, JuMP.value(var)) for (var, col) in zip(variables, colgenContext.columns)]
-    sortedPairs = RSFP.mostFractionalCandidateSelection(activeColumns, getInstance(node.instance))
+    sortedPairs = RSFP.mostFractionalCandidateSelection(activeColumns, globalState.instance, node.transformations)
     if isempty(sortedPairs)
         return []
     end
     childNodes = BranchNode[]
     u,v = sortedPairs[1]  # Select the most fractional pair (u,v) for branching
-    leftBranchInstance = RSFP.transformInstance(node.instance, NodesTogether(u,v))
-    rightBranchInstance = RSFP.transformInstance(node.instance, NodesSeparated(u,v))
+    leftBranchInstance = deepcopy(node.transformations)
+    push!(leftBranchInstance, NodesSeparated(u,v))
+
+    rightBranchInstance = deepcopy(node.transformations)
+    push!(rightBranchInstance, NodesTogether(u,v))
         
     
-    push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), rightBranchInstance))
     push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), leftBranchInstance))
+    push!(childNodes, RSFP.BranchNode(node, RSFP.getMasterSolutionValue(colgenContext), rightBranchInstance))
+
     return childNodes
 end
 
@@ -53,7 +57,7 @@ end
 
 function branchAndPrice(instance::RSFP.RSFPInstance)
     globalState = RSFP.GlobalState(OrderedSet{RSFP.BranchNode}(), instance.n, Vector{Vector{Tuple{Int, Int, Int}}}(), Inf, instance)
-    root = RSFP.BranchNode(nothing, Inf, RSFP.OriginalPricing(instance))
+    root = RSFP.BranchNode(nothing, Inf, Vector{RSFP.AbstractPricingConstraint}())
     push!(globalState.activeTreeNodes, root)
     i = 0
 

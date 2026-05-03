@@ -97,6 +97,10 @@ end
 function compute_upperbound(ubf::GreatestReachableNodesUpperbound, state::State, instance::PricingInstance)
     n_rem = ubf.t - length(state.visitedNodes) + 1 # remaining nodes to visit (including the current one)
     
+    if length(state.edges) > ubf.t
+        return -Inf
+    end
+
     if n_rem <= 0
         return state.cost
     end
@@ -120,6 +124,7 @@ function compute_upperbound(ubf::GreatestReachableNodesUpperbound, state::State,
     sort!(candidates_lambda, rev=true)
     
     ub = state.cost + sum(candidates_lambda[1:n_rem])
+
     return ub
 end
 

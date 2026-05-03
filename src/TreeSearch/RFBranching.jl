@@ -4,123 +4,6 @@ function transformInstance(::AbstractTransformedPricing, trans::AbstractPricingC
     error("transformInstance not implemented for transformation type $(typeof(trans))")
 end
 
-# --- ALGORITMI DI TRASFORMAZIONE ---
-"""
-Trasforma l'istanza fondendo i nodi u e v (ramo TOGETHER).
-Il nodo v viene "assorbito" da u. Salvo le informazioni necessarie per poter tornare indietro (detrasformare) in futuro.
-"""
-function transformInstance(tp::AbstractTransformedPricing, trans::NodesTogether)
-    # 1. Copia profonda per non sporcare i rami paralleli dell'albero di ricerca
-    inst = deepcopy(getInstance(tp))
-    u, v = trans.node1, trans.node2
-    newEdges = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
-    for vertex in keys(inst.E)
-        newEdges[vertex] = Vector{Tuple{Int, Int, Int}}()
-    end
-
-    # 2. Salvo le informazioni necessarie per la detrasformazione
-    oldEdgesU = [(in, out, id) for (in, out, id) in inst.E[u]]
-    oldEdgesV = [(in, out, id) for (in, out, id) in inst.E[v]]
-    oldColorsU = copy(inst.vertexColors[u])
-    oldColorsV = copy(inst.vertexColors[v])
-    color = 0
-    for (in, out, c) in oldEdgesU
-        if out == v && in == u || out == u && in == v
-            color = c
-            break
-        end
-    end
-    trans = NodeTogetherTransformation(u, v, color, oldEdgesU, oldEdgesV, oldColorsU, oldColorsV, inst.E)
-
-    # Aggiorno i profitti
-    #inst.lambda[u] += inst.lambda[v]
-    #inst.lambda[v] = 0.0
-
-    # Aggrego i colori
-    u_colors = copy(inst.vertexColors[u])
-    v_colors = copy(inst.vertexColors[v])
-    union!(u_colors, v_colors)
-    inst.vertexColors[u] = u_colors
-
-    # Aggiungo tutti gli altri archi che non coinvolgono u o v
-    for vertex in keys(inst.E)
-        for (in, out, id) in inst.E[vertex]
-            if in != v && out != v
-                push!(newEdges[vertex], (in, out, id))
-            end
-        end
-    end
-
-    # Aggiungiamo gli archi uscenti da v a u
-    for (in, out, id) in inst.E[v]
-        if in != out
-            push!(newEdges[u], (u, out, id))
-        end
-        #deleteat!(inst.E[v], findfirst(x -> x == (in, out, id), inst.E[v]))
-    end
-    # Aggiungiamo gli archi entranti a v su u
-    for vertex in keys(inst.E)
-        for (in, out, id) in inst.E[vertex]
-            if out == v && in != out
-                push!(newEdges[vertex], (in, u, id))
-                #deleteat!(inst.E[vertex], findfirst(x -> x == (in, out, id), inst.E[vertex]))
-            end
-        end
-    end
-    # Aggiungiamo gli archi uscenti da u
-    for (in, out, id) in inst.E[u]
-        if in != out
-            push!(newEdges[u], (in, out, id))
-        end
-    end
-    
-
-    # Rimuoviamo la lista di adiacenza di v
-    #inst.E[v] = Tuple{Int, Int, Int}[]
-
-    return TransformedPricing(RSFPInstance(inst.n, inst.k, inst.vertexK, newEdges, inst.vertexColors ), trans, tp)
-end
-
-"""
-Trasforma l'istanza forzando u e v a non stare insieme (ramo SEPARATED).
-"""
-function transformInstance(tp::AbstractTransformedPricing, trans::NodesSeparated)
-    # 1. Recuperiamo l'istanza originale
-    old_inst = getInstance(tp)
-    
-    # 2. CLONIAMO il vettore dei colori per non modificare l'originale
-    # Usiamo copy() su ogni elemento per avere BitSet indipendenti
-    new_colors = [copy(c) for c in old_inst.vertexColors]
-    
-    u, v = trans.node1, trans.node2
-    #println("Separating nodes $u and $v by assigning them a new unique color.")
-    # 3. Definiamo il nuovo colore unico
-    # Se vertexK è l'indice massimo attuale, il nuovo colore è vertexK + 1
-    new_color_idx = old_inst.vertexK + 1 + getInstance(tp).k  # Assicuriamoci di non sovrapporre con i colori esistenti
-
-    # 4. Assegniamo il colore (modificando solo la nostra copia locale new_colors)
-    push!(new_colors[u], new_color_idx)
-    push!(new_colors[v], new_color_idx)
-    
-    # 5. Prepariamo l'oggetto per il backtracking (se necessario)
-    # Salviamo i colori originali per poterli ripristinare
-    transformation = NodeSeparatedTransformation(u, v, copy(old_inst.vertexColors[u]), copy(old_inst.vertexColors[v]))
-
-    # 6. Creiamo la nuova istanza con i dati aggiornati
-    new_instance = RSFPInstance(
-        old_inst.n,            
-        old_inst.k,             # k aggiornato
-        old_inst.vertexK + 1,   # vertexK aggiornato
-        old_inst.E,             # Gli archi rimangono gli stessi (riferimento ok)
-        new_colors              # Il nuovo vettore di BitSet indipendenti
-    )
-    
-    return TransformedPricing(
-        new_instance,
-        transformation,
-        tp
-    )
-end
 
 function getInstance(tp::AbstractTransformedPricing)
     error("getInstance not implemented for type $(typeof(tp))")
@@ -168,78 +51,30 @@ function mapSolutionToOriginal(nodesInSolution::Vector{Int}, trans::NodeTogether
     return nodesInSolution
 end
 
-function detransformColumn(col::Column, tp::NodeTogetherTransformation)
+function detransformColumn(col::Column, tp::NodesTogether)
     new_vertices = copy(col.nodes)
-    push!(new_vertices, tp.v)
-    new_edges = []
-    oldEdge = (tp.u, tp.v, tp.edgeColor)
-    push!(new_edges, oldEdge)
-    usedColors = BitSet()
-    push!(usedColors, tp.edgeColor)
-    for (input, output, color) in col.edges
-        if input != tp.u && output != tp.u
-            push!(usedColors, color)
-        end
+    if tp.node1 in col.nodes
+        push!(new_vertices, tp.node2)
     end
-
-
-    for (input, output, color) in col.edges
-        if input == tp.u
-        allCandidateArcsRtoV = [e for e in tp.oldEdgesV if e[2] == output && e[3] == color]
-        allCandidateArcsUtoR = [e for e in tp.oldEdgesU if e[2] == output && e[3] == color]
-        allCandidateArcs = union(allCandidateArcsRtoV, allCandidateArcsUtoR)
-        #println("Candidate arcs: $allCandidateArcs")
-        allCandidateArcs = [e for e in allCandidateArcs if !(e[3] in tp.oldColorsU || e[3] in tp.oldColorsV) && !(e[3] in usedColors)]
-        #println("Filtered candidate arcs: $allCandidateArcs\n\n\n")
-        if !isempty(allCandidateArcs) # Se possibili archi tra da r a v
-            # Filtro in base ai colori in u e v
-            # Filtro in base ad altri colori presenti già nel set di archi
-            push!(new_edges, allCandidateArcs[1])
-            push!(usedColors, allCandidateArcs[1][3])
-        else # Se nessun arco possibile, aggiungo direttamente
-            push!(new_edges, (input, output, color))
-            push!(usedColors, color)
-        end
-        elseif output == tp.u
-            allCandidateArcsRtoV = [e for e in tp.oldEdgesV if e[1] == input && e[3] == color]
-            allCandidateArcsUtoR = [e for e in tp.oldEdgesU if e[1] == input && e[3] == color]
-            allCandidateArcs = union(allCandidateArcsRtoV, allCandidateArcsUtoR)
-
-            #println("Candidate arcs: $allCandidateArcs")
-            allCandidateArcs = [e for e in allCandidateArcs if !(e[3] in tp.oldColorsU || e[3] in tp.oldColorsV) && !(e[3] in usedColors)]
-            #println("Filtered candidate arcs: $allCandidateArcs\n\n\n")
-            if !isempty(allCandidateArcs) # Se possibili archi tra da r a v
-                # Filtro in base ai colori in u e v
-                # Filtro in base ad altri colori presenti già nel set di archi
-                push!(new_edges, allCandidateArcs[1])
-                push!(usedColors, allCandidateArcs[1][3])
-            else # Se nessun arco possibile, aggiungo direttamente
-                push!(new_edges, (input, output, color))
-                push!(usedColors, color)
-            end
-        else
-            push!(new_edges, (input, output, color))
-            push!(usedColors, color)
-        end
-    end
-
+    
 
     return Column(
         0.0,
         new_vertices,
-        new_edges
+        []
     )
 end
 
-function detransformColumn(col::Column, tp::NodeSeparatedTransformation)
+function detransformColumn(col::Column, tp::NodesSeparated)
     return col  # La detrasformazione di una separazione non cambia la colonna, perché i nodi erano già distinti
 end
 
-function detransformColumn(col::Column, tp::TransformedPricing)
-    transformedCol = detransformColumn(col, tp.transfomation)
-    #println("Detrasformazione con trasformazione: $(transformedCol.edges)")
-    #println("Tipo trasformazione: $(tp.parent.instance.E)\n")
-    return detransformColumn(transformedCol, tp.parent)
+function detransformColumn(col::Column, tp::Vector{AbstractPricingConstraint})
+    new_col = col
+    for constraint in tp
+        new_col = detransformColumn(new_col, constraint)
+    end
+    return new_col
 end
 
 function findOriginalEdges(inst::RSFPInstance, verteces::BitSet)
@@ -311,7 +146,7 @@ end
 # 4. BRANCH NODE
 function Base.hash(bn::BranchNode, h::UInt)
     # L'hash del nodo dipende interamente dallo stato dell'istanza di pricing
-    return hash(bn.instance, h)
+    return hash(bn.transformations, h)
 end
 
 Base.:(==)(tp1::BranchNode, tp2::BranchNode) =  hash(tp1) == hash(tp2)

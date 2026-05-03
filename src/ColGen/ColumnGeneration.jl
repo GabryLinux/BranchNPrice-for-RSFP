@@ -56,17 +56,17 @@ function initColumnGeneration(::DummyCGInitialization, instance::RSFPInstance)
     # Objective initialization
     @objective(model, Min, sum(vars[j] for (j, col) in enumerate(columns)))
     
-    return colgenContext(model, instance, columns, vars, 0.2) # 0.05
+    return colgenContext(model, instance, columns, vars, 0.1) # 0.05
 end
 
 function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState, pricingAlg::AbstractPricingAlgorithm)
     # Problem preprocessing (e.g., update the instance based on the branching decisions taken to reach this node)
 
-    colgen = initColumnGeneration(DummyCGInitialization(), RSFP.getInstance(node.instance))
+    colgen = initColumnGeneration(DummyCGInitialization(), globalState.instance)
     #@info "Starting column generation..."
 
     # Adding columns from pool
-    colsFromPool = RSFP.getColumnsFromPool(globalState.colPool, node.instance)
+    colsFromPool = RSFP.getColumnsFromPool(globalState.colPool, node.transformations)
     for col in colsFromPool
         addColumnToModel!(colgen, col)
         push!(colgen.columns, col)
@@ -76,11 +76,16 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
     while true
         JuMP.optimize!(colgen.model)
         obj_val = JuMP.objective_value(colgen.model)
-        duals = JuMP.shadow_price.(JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false))
-        #duals = RSFP.stabilizedLambda(colgen.stabilization, duals)
+        original_duals = JuMP.shadow_price.(JuMP.all_constraints(colgen.model, include_variable_in_set_constraints=false))
+        duals = RSFP.stabilizedLambda(colgen.stabilization, original_duals)
+        newInstance = RSFP.transformInstance(deepcopy(globalState.instance), node.transformations, duals)
+        newColumn = solvePricingProblem(pricingAlg, newInstance)
 
-        newColumn = solvePricingProblem(pricingAlg, colgen.instance, duals, colgen)
-        lb = obj_val + min(newColumn.cost, 0)  # lower bound lagrangiano (scrivere l'equazione corretta)
+        if isinf(newColumn.cost)
+            break
+        end
+        true_rc = 1.0 - sum(original_duals[i] for i in newColumn.nodes)
+        lb = obj_val + min(true_rc, 0)
 
         if lb > globalState.upperbound + 1e-6
             println("Node pruned by upper bound: LB = $lb, UB = $(globalState.upperbound)")
@@ -88,16 +93,19 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
         end
         RSFP.updateStabilityCenter!(colgen.stabilization, lb, duals)
 
-        if newColumn.cost >= -1e-6
-            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-2), colgen.instance, duals, colgen)
+        if newColumn.cost >= -1e-6 || isinf(newColumn.cost)
+            newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-1), newInstance)
+            if isinf(newColumn.cost)
+                break
+            end
+
             if newColumn.cost >= -1e-6
                 @info "Columns : $(length(colgen.columns))"
-                
                 break
             end
         end
         #detrasformo la colonna 
-        detransformedColumn = RSFP.detransformColumn(newColumn, node.instance)
+        detransformedColumn = RSFP.detransformColumn(newColumn, node.transformations)
 
         push!(colgen.columns, detransformedColumn)
         #@info "Master Problem Value: $(JuMP.objective_value(colgen.model)).\nNumber of columns: $(length(colgen.columns))."
@@ -124,7 +132,7 @@ function getMasterSolutionValue(colgenCtx::colgenContext)
     return JuMP.objective_value(colgenCtx.model)
 end
 
-function getMasterSolution(colgenCtx::colgenContext, tp::TransformedPricing)
+function getMasterSolution(colgenCtx::colgenContext)
 
     col_indices = [i for i in 1:length(colgenCtx.vars) if JuMP.value(colgenCtx.vars[i]) >= 1 - 1e-6]
     active_cols = colgenCtx.columns[col_indices]
@@ -137,15 +145,6 @@ function getMasterSolution(colgenCtx::colgenContext, tp::TransformedPricing)
     #findOriginalEdges
 end
 
-function getMasterSolution(colgenCtx::colgenContext, tp::OriginalPricing)
-    col_indices = [i for i in 1:length(colgenCtx.vars) if JuMP.value(colgenCtx.vars[i]) >= 1 - 1e-6]
-    active_cols = colgenCtx.columns[col_indices]
-    #println([col.nodes for col in active_cols])
-    #println([col.edges for col in active_cols])
-    # Restituisce le colonne completamente detrasformate
-    verteces = [c.nodes for c in active_cols]
-    return verteces
-end
 
 ##################################################################################################################
 
@@ -160,15 +159,7 @@ function solvePricingProblem(::AbstractPricingAlgorithm, ::RSFPInstance, ::Vecto
 end
 
 # Pricing solver based on the pruning strategy TimeoutExtremePruning
-function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, instance::RSFPInstance, duals::Vector{Float64}, colgenCtx::RSFP.colgenContext)
-    pricingInstance = Pricing.PricingInstance(
-        instance.n,
-        instance.k,
-        instance.vertexK,
-        instance.E,
-        -duals,
-        instance.vertexColors,
-    )
+function solvePricingProblem(tlpa::TimeLimitPricingAlgorithm, pricingInstance::RSFPInstance)
     pr = Pricing.TimeoutExtremePruning(pricingInstance, tlpa.MAX_SECONDS, tlpa.epsilon)
     results = Pricing.solvePricingProblem(pricingInstance, pr)
     sortedResults = sort(results, by = r -> r.cost, rev = true)
@@ -180,15 +171,8 @@ end
 
 
 
-function solvePricingProblem(hpa::HeuristicPricingAlgorithm, instance::RSFPInstance, duals::Vector{Float64}, colgenCtx::RSFP.colgenContext)
-    pricingInstance = Pricing.PricingInstance(
-        instance.n,
-        instance.k,
-        instance.vertexK,
-        instance.E,
-        -duals,
-        instance.vertexColors
-    )
+function solvePricingProblem(hpa::HeuristicPricingAlgorithm, pricingInstance::Pricing.PricingInstance)
+    #println("HEURISTIC Vertex colors in transformed instance: ", pricingInstance.vertexColors, "\n\n\n\n\n")
     results = Pricing.solvePricingProblem(pricingInstance, Pricing.ExactEpsilonPruning(pricingInstance, hpa.epsilon, Pricing.GreedyDominance()))
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]
@@ -196,20 +180,143 @@ function solvePricingProblem(hpa::HeuristicPricingAlgorithm, instance::RSFPInsta
     return Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges)
 end
 
-function solvePricingProblem(epa::ExactPricingAlgorithm, instance::RSFPInstance, duals::Vector{Float64}, colgenCtx::RSFP.colgenContext)
-    pricingInstance = Pricing.PricingInstance(
-        instance.n,
-        instance.k,
-        instance.vertexK,
-        instance.E,
-        -duals,
-        instance.vertexColors
-    )
-     #println(instance.vertexColors)
-    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ExactEpsilonPruning(pricingInstance, 1e-1))
+function solvePricingProblem(epa::ExactPricingAlgorithm, pricingInstance::Pricing.PricingInstance)
+    #println("EXACT Vertex colors in transformed instance: ", pricingInstance.vertexColors, "\n\n\n\n\n")
+    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ERP(pricingInstance, epa.epsilon, 1e-2))
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]
     
     return Column(1 -bestState.cost, bestState.visitedNodes, bestState.edges)
 end
 ####################################################################################################################
+
+###################################### INSTANCE TRANSFORMATION LOGIC #####################################
+
+function transformInstance(instance::RSFPInstance, transformations::Vector{AbstractPricingConstraint}, lambdas::Vector{Float64})
+    transformedInstance = Pricing.PricingInstance(
+        instance.n,
+        instance.k,
+        instance.vertexK,
+        instance.E,
+        -lambdas,
+        instance.vertexColors,
+    )
+    
+    for transformation in transformations # Applichiamo le trasformazioni in ordine inverso per detrasformare correttamente
+        transformedInstance = RSFP.transformInstance(transformedInstance, transformation)
+    end
+    return transformedInstance
+end
+
+function transformInstance(instance::RSFP.Pricing.PricingInstance, trans::NodesTogether)
+    # 1. Copia profonda per non sporcare i rami paralleli dell'albero di ricerca
+    inst = deepcopy(instance)
+    u, v = trans.node1, trans.node2
+    newEdges = Dict{Int, Vector{Tuple{Int, Int, Int}}}()
+    for vertex in keys(inst.E)
+        newEdges[vertex] = Vector{Tuple{Int, Int, Int}}()
+    end
+
+    color = 0
+    for (in, out, c) in union(instance.E[u], instance.E[v])
+        if out == v && in == u || out == u && in == v
+            color = c
+            break
+        end
+    end
+
+    if color == 0
+        error("Error: No edge found between nodes $u and $v in the original instance. $u arcs are $(inst.E[u]) and $v arcs are $(inst.E[v])")
+    end
+
+    # Aggiorno i profitti
+    inst.lambda[u] += inst.lambda[v]
+    inst.lambda[v] = 0.0
+
+    # Aggrego i colori
+    vertexColors = deepcopy(inst.vertexColors)
+    u_colors = copy(vertexColors[u])
+    v_colors = copy(vertexColors[v])
+    union!(u_colors, v_colors)
+    vertexColors[u] = u_colors
+    push!(vertexColors[u], color) # Aggiungo il colore dell'arco che unisce u e v alla lista dei colori di u (che ora è un sottoinsieme di quelli di v)
+
+
+    # Aggiungo tutti gli altri archi che non coinvolgono u o v
+    for vertex in keys(inst.E)
+        for (in, out, id) in inst.E[vertex]
+            if in != v && out != v
+                push!(newEdges[vertex], (in, out, id))
+            end
+        end
+    end
+
+    # Aggiungiamo gli archi uscenti da v a u
+    for (in, out, id) in inst.E[v]
+        if in != out
+            push!(newEdges[u], (u, out, id))
+        end
+        #deleteat!(inst.E[v], findfirst(x -> x == (in, out, id), inst.E[v]))
+    end
+    # Aggiungiamo gli archi entranti a v su u
+    for vertex in keys(inst.E)
+        for (in, out, id) in inst.E[vertex]
+            if out == v && in != out
+                push!(newEdges[vertex], (in, u, id))
+                #deleteat!(inst.E[vertex], findfirst(x -> x == (in, out, id), inst.E[vertex]))
+            end
+        end
+    end
+    # Aggiungiamo gli archi uscenti da u
+    for (in, out, id) in inst.E[u]
+        if in != out
+            push!(newEdges[u], (in, out, id))
+        end
+    end
+    
+
+    #Rimuoviamo la lista di adiacenza di v
+    inst.E[v] = Tuple{Int, Int, Int}[]
+
+    return RSFP.Pricing.PricingInstance(
+        inst.n,            
+        inst.k,             
+        inst.vertexK,       
+        newEdges,           
+        inst.lambda,        
+        vertexColors,
+    )
+end
+
+function transformInstance(old_inst::RSFP.Pricing.PricingInstance, trans::NodesSeparated)
+    # 1. Recuperiamo l'istanza originale
+    
+    # 2. CLONIAMO il vettore dei colori per non modificare l'originale
+    # Usiamo copy() su ogni elemento per avere BitSet indipendenti
+    new_colors = [copy(c) for c in old_inst.vertexColors]
+    
+    u, v = trans.node1, trans.node2
+    #println("Separating nodes $u and $v by assigning them a new unique color.")
+    # 3. Definiamo il nuovo colore unico
+    # Se vertexK è l'indice massimo attuale, il nuovo colore è vertexK + 1
+    new_color_idx = old_inst.vertexK + 1 + old_inst.k  # Assicuriamoci di non sovrapporre con i colori esistenti
+
+    # 4. Assegniamo il colore (modificando solo la nostra copia locale new_colors)
+    push!(new_colors[u], new_color_idx)
+    push!(new_colors[v], new_color_idx)
+    
+    # 5. Prepariamo l'oggetto per il backtracking (se necessario)
+    # Salviamo i colori originali per poterli ripristinare
+    transformation = NodeSeparatedTransformation(u, v, copy(old_inst.vertexColors[u]), copy(old_inst.vertexColors[v]))
+
+    # 6. Creiamo la nuova istanza con i dati aggiornati
+    return RSFP.Pricing.PricingInstance(
+        old_inst.n,            
+        old_inst.k,             # k aggiornato
+        old_inst.vertexK + 1,   # vertexK aggiornato
+        old_inst.E,             # Gli archi rimangono gli stessi (riferimento ok)
+        old_inst.lambda,        # I profitti rimangono gli stessi
+        new_colors,              # Il nuovo vettore di BitSet indipendenti
+    )
+
+end

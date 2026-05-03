@@ -74,7 +74,8 @@ abstract type PricingConstraint end
 struct BranchNode
     parent::Union{Nothing, BranchNode}              # Reference to the parent node (nothing for the root)
     parent_bound::Float64                           # The bound of the parent node (used for sorting nodes)
-    instance::RSFP.AbstractTransformedPricing       # The problem instance associated with this node (after applying branching decisions)
+    #instance::RSFP.AbstractTransformedPricing       # The problem instance associated with this node (after applying branching decisions)
+    transformations::Vector{AbstractPricingConstraint}  # The vector of transformations applied to reach this node
 end
 
 
