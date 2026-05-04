@@ -12,11 +12,18 @@ function mostFractionalCandidateSelection(activeColumns::Vector{Tuple{BitSet, Fl
         (colNodes, fractionalValue) = col
         for i in colNodes
             for (_, j, c) in instance.E[i]
-                i = getMergedNode(i, transformations)
-                j = getMergedNode(j, transformations)
-                
+                i, i_color = getMergedNodeAndColors(i, instance, transformations)
+                j, j_color = getMergedNodeAndColors(j, instance, transformations)
+
+                if  i == 0 || j == 0
+                    println("SKIPPING PAIR ($i, $j) BECAUSE OF TRANSFORMATIONS. Merged node for $i: $i with colors $i_color, Merged node for $j: $j with colors $j_color. Transformations: $transformations")
+                    continue  # Se uno dei nodi è stato fuso con un altro nodo con cui
+                    #println("Vertex colors for node $i: $i_color, Vertex colors for node $j: $j_color, Edge color: $c")
+                end
+
                 if j in colNodes && 
-                    isColorAvailable(c, instance, transformations) &&
+                    !(c in i_color || c in j_color) &&
+                    intersect(i_color, j_color) == BitSet() &&  # Verifica che i punti non condividano già un colore (cioè non siano già forzati a stare insieme da una trasformazione precedente)
                     !isPairAlreadyTogether(i, j, transformations) && 
                     !isPairAlreadySeparated(i, j, transformations)  # Verifica che i punti non siano già stati forzati insieme da una trasformazione precedente
                     cooccurrenceMatrix[i, j] += min(1 - fractionalValue, fractionalValue)  # Incrementa la co-occorrenza pesata dalla frazionalità della colonna
@@ -39,16 +46,25 @@ function isPairAlreadySeparated(u::Int, v::Int, transformations::Vector{Abstract
     return any(t -> t isa NodesSeparated && ((t.node1 == u && t.node2 == v) || (t.node1 == v && t.node2 == u)), transformations)
 end
 
-function getMergedNode(n::Int, transformations::Vector{AbstractPricingConstraint})
+function getMergedNodeAndColors(n::Int, instance::RSFPInstance, transformations::Vector{AbstractPricingConstraint})
     realNode = n
+    colors = BitSet()
     for t in transformations
         if t isa NodesTogether
             if (t.node2 == realNode)
                 realNode = t.node1
             end
+            color = findColor(t.node1, t.node2, instance)
+            if color == 0
+                error("No color found for edge between $(t.node1) and $(t.node2) in instance. This should not happen since the two nodes are together, so there must be an edge between them.")
+            end
+            if color in colors
+                return 0, []
+            end
+            push!(colors, color)
         end
     end
-    return realNode
+    return realNode, colors
 end
 
 function findColor(u::Int, v::Int, instance::RSFPInstance)
@@ -57,17 +73,11 @@ function findColor(u::Int, v::Int, instance::RSFPInstance)
             return color
         end
     end
-    return 0  # Se non c'è un arco tra u e v, restituisci nothing
-end
 
-function isColorAvailable(color::Int,instance::RSFPInstance, transformations::Vector{AbstractPricingConstraint})
-    for t in transformations
-        if t isa NodesTogether
-            cc = findColor(t.node1, t.node2, instance)
-            if cc == color
-                return false
-            end
+    for (inp, neighbor, color) in instance.E[v]
+        if neighbor == u
+            return color
         end
     end
-    return true
+    return 0  # Se non c'è un arco tra u e v, restituisci nothing
 end

@@ -56,7 +56,7 @@ function initColumnGeneration(::DummyCGInitialization, instance::RSFPInstance)
     # Objective initialization
     @objective(model, Min, sum(vars[j] for (j, col) in enumerate(columns)))
     
-    return colgenContext(model, instance, columns, vars, 0.1) # 0.05
+    return colgenContext(model, instance, columns, vars, 0.05) # 0.05
 end
 
 function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState, pricingAlg::AbstractPricingAlgorithm)
@@ -80,7 +80,6 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
         duals = RSFP.stabilizedLambda(colgen.stabilization, original_duals)
         newInstance = RSFP.transformInstance(deepcopy(globalState.instance), node.transformations, duals)
         newColumn = solvePricingProblem(pricingAlg, newInstance)
-
         if isinf(newColumn.cost)
             break
         end
@@ -95,18 +94,25 @@ function solveMasterProblem(node::RSFP.BranchNode, globalState::RSFP.GlobalState
 
         if newColumn.cost >= -1e-6 || isinf(newColumn.cost)
             newColumn = solvePricingProblem(ExactPricingAlgorithm(1e-1), newInstance)
-            if isinf(newColumn.cost)
-                break
-            end
 
-            if newColumn.cost >= -1e-6
+            if newColumn.cost >= -1e-6 || isinf(newColumn.cost)
                 @info "Columns : $(length(colgen.columns))"
                 break
             end
         end
         #detrasformo la colonna 
         detransformedColumn = RSFP.detransformColumn(newColumn, node.transformations)
-
+        if length(detransformedColumn.nodes) > globalState.instance.k + 1
+            error("""
+            Generated column with more than $(globalState.instance.k + 1) nodes. 
+            Original Column nodes: $(newColumn.nodes), 
+            Detrasformed Column nodes: $(detransformedColumn.nodes),
+            Transformation: $(node.transformations).
+            Vertex colors in original instance: $(newInstance.vertexColors[1]),
+            Edges in instance: $(newInstance.E[1]),
+            Edges in column: $(newColumn.edges)
+            """)
+        end
         push!(colgen.columns, detransformedColumn)
         #@info "Master Problem Value: $(JuMP.objective_value(colgen.model)).\nNumber of columns: $(length(colgen.columns))."
         addColumnToModel!(colgen, detransformedColumn)
@@ -182,7 +188,7 @@ end
 
 function solvePricingProblem(epa::ExactPricingAlgorithm, pricingInstance::Pricing.PricingInstance)
     #println("EXACT Vertex colors in transformed instance: ", pricingInstance.vertexColors, "\n\n\n\n\n")
-    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ERP(pricingInstance, epa.epsilon, 1e-2))
+    results = Pricing.solvePricingProblem(pricingInstance, Pricing.ERP(pricingInstance, epa.epsilon, 1e-1))
     sortedResults = sort(results, by = r -> r.cost, rev = true)
     bestState = sortedResults[1]
     

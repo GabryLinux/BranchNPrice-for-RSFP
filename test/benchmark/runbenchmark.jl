@@ -69,8 +69,20 @@ function runRSFPTests()
         @info "\n\nRunning instance with V=$(instance.n) and K=$(instance.k) and degree=$(instance.E[1] |> length)"
         @info "Optimal objective: $obj"
         @info "Optimal solution: $solution"
+        verticesInSolution = []
+        for component in solution
+            verteces = BitSet()
+            for (u, v, color) in component
+                push!(verteces, u)
+                push!(verteces, v)
+            end
+            push!(verticesInSolution, verteces)
+        end
+        @info "Vertices in solution: $verticesInSolution"
         @info "Time taken: $(elapsed) seconds"
         @info "\n\n"
+
+    
     end
 end
 

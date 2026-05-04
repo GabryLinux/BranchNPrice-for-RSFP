@@ -97,7 +97,7 @@ end
 # Marks the color as used, so that future pushes with that color will be ignored
 function dropColor!(cl::ColoredList, color::Int)
     if color > length(cl._data) || color < 1
-        error("Color index out of bounds")
+        return
     end
     push!(cl._usedColors, color)
     empty!(cl._data[color])   
