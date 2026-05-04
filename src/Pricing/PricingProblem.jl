@@ -18,20 +18,24 @@ function baseRainbowTrees(instance::PricingInstance, pruningStrategy::AbstractPr
 
         initial_cost = instance.lambda[v]
         initial_list = getColorListFromEdges(instance.k, available)
-        pushColorList!(initial_list, instance.E[v], instance.vertexColors[v])            
+        pushColorList!(initial_list, instance.E[v], instance.vertexColors[v])
+        edges = []
+        for color in instance.vertexColors[v]
+            dropColor!(initial_list, color) # Mark the colors of the root vertex as used, so that they won't be available for the next vertices
+            if color <= instance.k
+                push!(edges, (v, v, color)) # Aggiungo un arco fittizio che collega il nodo a se stesso, per rappresentare l'uso di quel colore
+            end
+        end        
         state = State(
             v, 
             initial_list, 
             BitSet([v]),
-            Tuple{Int, Int, Int}[], 
+            edges, 
             initial_cost
         )
 
-        for color in instance.vertexColors[v]
-            if color <= instance.k
-                push!(state.edges, (v, v, color)) # Aggiungo un arco fittizio che collega il nodo a se stesso, per rappresentare l'uso di quel colore
-            end
-        end
+
+        
 
         
 

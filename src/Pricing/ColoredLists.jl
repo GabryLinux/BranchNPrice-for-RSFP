@@ -48,16 +48,27 @@ function pushColorList!(cl::ColoredList, colorlist::Set{Tuple{Int, Int, Int}}, v
     pushColor!(cl, vertexColors) # Mark the colors of the vertex as used
     
     # Prendiamo il colore dal primo elemento
-    color = first(colorlist)[3]
+    #color = first(colorlist)[3]
     
-    if !(color in cl._usedColors)
-        cl._data[color] = union(cl._data[color], colorlist)
+    #if !(color in cl._usedColors)
+    #    cl._data[color] = union(cl._data[color], colorlist)
+    #end
+
+    for tuple in colorlist
+        color = tuple[3]
+        # Se il colore è già stato usato/disattivato, ignoriamo l'arco
+        if !(color in cl._usedColors)
+            push!(cl._data[color], tuple)
+        end
     end
 end
 
 function pushColor!(cl::ColoredList, vertexColors::BitSet)
     if isempty(vertexColors)
         return
+    end
+    if intersect(vertexColors, cl._usedColors) != BitSet()
+        error("Trying to push colors that are already used in the ColoredList. Vertex colors: $vertexColors, Used colors: $(cl._usedColors)")
     end
     cl._usedColors = union(cl._usedColors, vertexColors)
 end
@@ -69,16 +80,18 @@ function pushColorList!(cl::ColoredList, coloredLists::Vector{Set{Tuple{Int, Int
     pushColorList!(cl, coloredLists, BitSet()) # Mark the colors of the vertex as used
 end
 
+# push a list of edges for each color into the ColoredList. These edges must be all outgoing from the same vertex.
+# Edges with already used colors will be ignored
 function pushColorList!(cl::ColoredList, coloredLists::Vector{Set{Tuple{Int, Int, Int}}}, vertexColors::BitSet)
     pushColor!(cl, vertexColors) # Mark the colors of the vertex as used
     for color in 1:length(coloredLists)
+        if color in cl._usedColors
+            error("COLOR USED \n\n\n\n")
+        end
         pushColorList!(cl, coloredLists[color], BitSet()) # Empty BitSet since we already pushed the vertex colors
     end
 end
 
-function areColorUsed(cl::ColoredList, color::BitSet)
-    return intersect(color, cl._usedColors) != BitSet()
-end
 
 # Empties the list of edges for the specific color
 # Marks the color as used, so that future pushes with that color will be ignored
