@@ -49,8 +49,7 @@ end
 function runPricingTests()
     instances = getPricingInstancesFromJSONFile("./benchmark/instancesPricing.json")
     for instance in instances
-        
-        pruningStrategy = RSFP.Pricing.ERP(instance, 1e-2, 1e-4)
+        pruningStrategy = RSFP.Pricing.ERP(instance, 1e-2, 1e-2)
         elapsed = @elapsed RSFP.Pricing.solvePricingProblem(instance, pruningStrategy)
         @info "\nSolved instance with V=$(instance.n) and K=$(instance.k) and degree=$(instance.E[1] |> length)"
         @info "Time taken: $(elapsed) seconds\n\n\n"
@@ -60,9 +59,8 @@ end
 
 function runRSFPTests()
     disableLogging()
-    instances = getRSFPInstancesFromJSONFile("./benchmark/instances.json")
+    instances = getRSFPInstancesFromJSONFile("./benchmark/instancesBackup.json")
     for instance in instances
-
         
         #elapsed = @elapsed RSFP.branchAndPrice(instance)
         (obj, solution), elapsed = @timed RSFP.branchAndPrice(instance)

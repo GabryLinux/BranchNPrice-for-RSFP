@@ -56,13 +56,13 @@ def generate_instance_Pricing(V, K, deg,):
 
 ############################################################################
 ### FOR BRANCH N PRICE TESTING
-n = 20 # number of vertices
-K = [3, 4, 5, 6] # number of colors
-deg = [5, 10, 20] # degree of the graph
+n = 40 # number of vertices
+K = [5, 10, 20] # number of colors
+deg = [10, 20, 30] # degree of the graph
 
-#n = 30
-#K = [5, 10] # number of colors
-#deg = [10, 20, 30] # degree of the graph
+# n = 100
+# K = [25, 50, 75, 100] # number of colors
+# deg = [25, 50, 100] # degree of the graph
 instances = []
 
 for k in K:
