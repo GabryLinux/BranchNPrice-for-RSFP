@@ -252,7 +252,7 @@ end
 
 function dominance_pruning!(pruningStrat::ERP, newSolution::State, solutionSet::PriorityQueue{State, Float64})
     if length(solutionSet) > 1e3
-        println("Dominance pruning in ERP is activated! Solution set size: ", length(solutionSet))
+        #println("Dominance pruning in ERP is activated! Solution set size: ", length(solutionSet))
         return
     end
     dominance_pruning!(pruningStrat.exPruning, newSolution, solutionSet)

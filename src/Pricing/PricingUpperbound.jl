@@ -158,3 +158,78 @@ function get_primal_bound(dummy::DummyUpperbound)
     return dummy.primalState
 end
 ##########################################################################
+
+
+##################################### Greatest Reachable Nodes Upperbound with Colors #####################################
+# This upper bound is similar to the Greatest Reachable Nodes Upperbound, but it also considers the colors of the nodes and 
+# the available colors in the state, to further restrict the set of reachable nodes.
+##########################################################################################################################
+
+function BFS_BitSet_With_Colors(instance::PricingInstance, startNode::Int, max_depth::Int, colorsToAvoid::BitSet)
+    visited = BitSet()
+    queue = [(startNode, 0)]  # (current_node, current_depth)
+    
+    while !isempty(queue)
+        current_node, current_depth = popfirst!(queue)
+        
+        if current_depth > max_depth
+            continue
+        end
+        
+        push!(visited, current_node)
+        
+        for edge in instance.E[current_node]
+            neighbor = edge[2]
+            if !(neighbor in visited) && !(edge[3] in colorsToAvoid) # Check if the color of the edge is not in the colors to avoid
+                push!(queue, (neighbor, current_depth + 1))
+            end
+        end
+    end
+    
+    return visited
+end
+
+
+function compute_upperbound(ubf::GreatestReachableNodesUpperboundWithColors, state::State, instance::PricingInstance)
+    n_rem = ubf.t - length(state.visitedNodes) + 1 # remaining nodes to visit (including the current one)
+    
+    if length(state.edges) > ubf.t
+        return -Inf
+    end
+
+    if n_rem <= 0
+        return state.cost
+    end
+
+    # Add all reachable nodes from the visited nodes within n_rem steps
+    availableNodes = BitSet()
+    for node in state.visitedNodes
+        union!(availableNodes, BFS_BitSet_With_Colors(instance, node, n_rem, state.availableEdges._usedColors))
+    end
+
+    # Remove already visited nodes from the available nodes
+    setdiff!(availableNodes, state.visitedNodes)
+
+    # If there are no more available nodes to visit, we cannot improve the solution
+    if length(availableNodes) < n_rem
+        return -Inf
+    end
+
+    # Sort the lambda values of the available nodes in descending order and take the sum of the best n_rem values
+    candidates_lambda = [instance.lambda[node] for node in availableNodes]
+    sort!(candidates_lambda, rev=true)
+    
+    ub = state.cost + sum(candidates_lambda[1:n_rem])
+
+    return ub
+end
+
+function update_primal_bound(ub::GreatestReachableNodesUpperboundWithColors, state::State)
+    if length(state.edges) == ub.t && state.cost > ub.primalState.cost
+        ub.primalState = copy(state)
+    end
+end
+
+function get_primal_bound(ub::GreatestReachableNodesUpperboundWithColors)
+    return ub.primalState
+end

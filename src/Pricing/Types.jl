@@ -59,6 +59,15 @@ mutable struct GreatestReachableNodesUpperbound <: AbstractUpperbound
 
     GreatestReachableNodesUpperbound(reachableNodes::Vector{Vector{BitSet}}, t::Int) = new(reachableNodes, State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), t)
 end
+
+mutable struct GreatestReachableNodesUpperboundWithColors <: AbstractUpperbound 
+    primalState::State                      # The best primal solution found    
+    t::Int                                  # The cardinality of the tree
+
+    GreatestReachableNodesUpperboundWithColors(t::Int) = new(State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), t)
+    GreatestReachableNodesUpperboundWithColors() = new(State(0, getColorListFromEdges(0, Tuple{Int, Int, Int}[]), BitSet(), Tuple{Int, Int, Int}[], -Inf), 0)
+end
+
 #############################################################################
 
 ############################### Dominance Relations ############################
@@ -91,10 +100,10 @@ mutable struct ExactEpsilonPruning <: AbstractPruning
     epsilon::Float64                    # The precision value used for pruning, states with cost less than (upperbound - epsilon) will be pruned
     PrimalDualGap::Float64              # After the termination of the algorithm, the gap between the best primal solution found and the best dual solution found, used to evaluate the quality of the solutions found
 
-    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64) = new(t, instance, ExactDominance(), initGRNUpperbound(instance, t), epsilon, Inf)
-    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(t, instance, dominance, initGRNUpperbound(instance, t), epsilon, Inf)
-    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(0, instance, dominance, initGRNUpperbound(instance, 0), epsilon, Inf)
-    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64) = new(0, instance, ExactDominance(), initGRNUpperbound(instance, 0), epsilon, Inf)
+    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64) = new(t, instance, ExactDominance(), GreatestReachableNodesUpperboundWithColors( t), epsilon, Inf)
+    ExactEpsilonPruning(t::Int,instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(t, instance, dominance, GreatestReachableNodesUpperboundWithColors( t), epsilon, Inf)
+    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64, dominance::AbstractDominance) = new(0, instance, dominance, GreatestReachableNodesUpperboundWithColors( 0), epsilon, Inf)
+    ExactEpsilonPruning(instance::PricingInstance, epsilon::Float64) = new(0, instance, ExactDominance(), GreatestReachableNodesUpperboundWithColors( 0), epsilon, Inf)
 end
 
 mutable struct TimeoutExtremePruning <: AbstractPruning 
@@ -121,8 +130,8 @@ mutable struct ERP <: AbstractPruning
     upperbounding::AbstractUpperbound # The upperbound used to prune the states, we keep it here to be able to update the primal bound with the random solutions generated
     probability::Float64 # The probability of generating a random primal solution at each iteration, 
     # used to balance exploration and exploitation
-    ERP(t::Int, instance::PricingInstance, epsilon::Float64, probability::Float64) = new(ExactEpsilonPruning(t, instance,  epsilon), initGRNUpperbound(instance, t), probability)
-    ERP(instance::PricingInstance, epsilon::Float64, probability::Float64) = new(ExactEpsilonPruning(0, instance, epsilon), initGRNUpperbound(instance, 0), probability)
+    ERP(t::Int, instance::PricingInstance, epsilon::Float64, probability::Float64) = new(ExactEpsilonPruning(t, instance,  epsilon), GreatestReachableNodesUpperboundWithColors( t), probability)
+    ERP(instance::PricingInstance, epsilon::Float64, probability::Float64) = new(ExactEpsilonPruning(0, instance, epsilon), GreatestReachableNodesUpperboundWithColors( 0), probability)
 end
 
 

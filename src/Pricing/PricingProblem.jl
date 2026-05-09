@@ -104,12 +104,15 @@ end
 # From the initial states, we expand by adding edges of different colors until we empty the solution set.
 function optimalRainbowTree(problem::PricingProblem, pruningStrategy::AbstractPruning)
     #print("\n\nStarting the search...\n")
+    statesCount = problem.instance.n
     while !isempty(problem.solutionSet)
         # Take the state with the highest cost from the priority queue
         (state, ub) = Base.popfirst!(problem.solutionSet)         
         
         for i in 1:length(state.availableEdges._data)
+            
             for edge in state.availableEdges._data[i]
+                
                 # --- STATE EXTENSION ---
                 newState = generateState(problem.instance, state, edge)
                 if newState.cost == -Inf
@@ -124,10 +127,12 @@ function optimalRainbowTree(problem::PricingProblem, pruningStrategy::AbstractPr
 
                 # -- TERMINATION CHECK ---
                 if termination_condition(pruningStrategy, newState)
+                    @info "Terminated!\nStates generated: $statesCount"
                     return get_primal_bound(pruningStrategy.upperbounding)
                 end
                 ub = upperbounding_pruning(pruningStrategy, newState)
                 !isinf(ub) && Base.push!(problem.solutionSet, newState => ub)
+                !isinf(ub) && (statesCount += 1)
             end
         end
 
