@@ -43,19 +43,23 @@ function left_dominate_right(s1::State, s2::State)
         return false
     end
 
+    if !(s1.availableEdges._usedColors ⊆ s2.availableEdges._usedColors)
+        return false
+    end
+
     cl1 = s1.availableEdges
     cl2 = s2.availableEdges
 
     for i in 1:length(cl1._data)
         if length(cl2._data[i]) > length(cl1._data[i])
+            return false
+        end
+            
+        for edge in cl2._data[i]
+            if !(edge in cl1._data[i])
                 return false
             end
-            
-            for edge in cl2._data[i]
-                if !(edge in cl1._data[i])
-                    return false
-                end
-            end
+        end
     end
 
     return true
